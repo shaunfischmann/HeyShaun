@@ -106,7 +106,11 @@ async function main() {
     },
   };
 
-  const files = (await readdir(join(here, "checks"))).filter((f) => f.endsWith(".mjs")).sort();
+  // SMOKE_ONLY=10-ambient runs only check files whose name contains that text (handy while iterating)
+  const only = process.env.SMOKE_ONLY;
+  const files = (await readdir(join(here, "checks")))
+    .filter((f) => f.endsWith(".mjs") && (!only || f.includes(only)))
+    .sort();
   let failed = 0;
   let total = 0;
   for (const file of files) {

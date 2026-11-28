@@ -98,6 +98,36 @@
     --gradient-flash:   linear-gradient(135deg, #6C5CE7, #a29bfe);
 
     --color-pink: #a29bfe;
+
+    /* Cinematic redesign (see docs/superpowers/specs/2026-11-28-cinematic-redesign-design.md) */
+    --cine-is-dark: 1;
+    --cine-bg: #07070c;
+    --cine-name: #f2eadf;
+    --cine-violet: #9384ff;
+    --cine-cyan: #2ad8d2;
+    --cine-pink: #e46bcc;
+    --cine-card: rgba(17, 17, 26, 0.92);
+    --cine-surface: rgba(255, 255, 255, 0.04);
+    --cine-surface-2: rgba(255, 255, 255, 0.08);
+    --cine-line: rgba(190, 190, 255, 0.1);
+    --cine-line-2: rgba(190, 190, 255, 0.2);
+    --cine-glow-v: rgba(108, 92, 231, 0.34);
+    --cine-glow-c: rgba(0, 206, 201, 0.18);
+    --cine-glow-p: rgba(226, 99, 201, 0.18);
+    --cine-flare: rgba(120, 245, 240, 0.95);
+    --cine-flare-soft: rgba(42, 216, 210, 0.45);
+    --cine-dust: 210, 235, 255;
+    --cine-star: 232, 230, 255;
+    --cine-letterbox: #000;
+    --cine-vignette: rgba(0, 0, 0, 0.7);
+    --cine-planet-a: #1c1a3a;
+    --cine-planet-b: #07070c;
+    --cine-rim: rgba(110, 236, 230, 0.85);
+    --cine-year-stroke: rgba(190, 190, 255, 0.18);
+    --cine-btn-bg: #f2eadf;
+    --cine-btn-fg: #111018;
+    --cine-bar: rgba(7, 7, 12, 0.6);
+    --cine-grid-dot: transparent;
   }
 
   /* ── Light Theme ────────────────────────────────────────────── */
@@ -155,6 +185,36 @@
     --gradient-flash:   linear-gradient(135deg, #6C5CE7, #a29bfe);
 
     --color-pink: #6C5CE7;
+
+    /* Cinematic redesign */
+    --cine-is-dark: 0;
+    --cine-bg: #f3f2f7;
+    --cine-name: #1f1e27;
+    --cine-violet: #5a49d6;
+    --cine-cyan: #0a8f8b;
+    --cine-pink: #b8379a;
+    --cine-card: rgba(255, 255, 255, 0.94);
+    --cine-surface: rgba(255, 255, 255, 0.7);
+    --cine-surface-2: rgba(255, 255, 255, 0.95);
+    --cine-line: rgba(40, 36, 80, 0.1);
+    --cine-line-2: rgba(40, 36, 80, 0.18);
+    --cine-glow-v: rgba(108, 92, 231, 0.16);
+    --cine-glow-c: rgba(0, 206, 201, 0.14);
+    --cine-glow-p: rgba(255, 140, 200, 0.18);
+    --cine-flare: rgba(130, 110, 255, 0.55);
+    --cine-flare-soft: rgba(130, 110, 255, 0.22);
+    --cine-dust: 90, 73, 214;
+    --cine-star: 40, 36, 80;
+    --cine-letterbox: transparent;
+    --cine-vignette: transparent;
+    --cine-planet-a: #e6e2fb;
+    --cine-planet-b: #f3f2f7;
+    --cine-rim: rgba(108, 92, 231, 0.55);
+    --cine-year-stroke: rgba(40, 36, 80, 0.12);
+    --cine-btn-bg: #15141c;
+    --cine-btn-fg: #f3f2f7;
+    --cine-bar: rgba(243, 242, 247, 0.72);
+    --cine-grid-dot: rgba(40, 36, 80, 0.12);
   }
 }
 
@@ -181,7 +241,11 @@
     font-size: clamp(1rem, 1.4vw, 1.0625rem);
     line-height: 1.75;
     color: var(--color-text);
-    background-color: var(--color-bg);
+    background-color: var(--cine-bg);
+    /* Light theme only: a fine dot grid (the token is transparent in dark) */
+    background-image: radial-gradient(var(--cine-grid-dot) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
     min-height: 100vh;
     min-height: 100svh;
     transition: background-color var(--transition-base), color var(--transition-base);
@@ -204,7 +268,7 @@
   h3 { font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 600; }
 
   code, pre {
-    font-family: var(--font-code);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   ul {
@@ -309,83 +373,6 @@
 
 /* ── Components ─────────────────────────────────────────────── */
 @layer components {
-  /* Ambient Parallax Background */
-  .ambient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .ambient-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-    opacity: 0.4;
-    transition: opacity var(--transition-base);
-  }
-
-  .orb-1 {
-    width: clamp(200px, 29vw, 390px);
-    height: clamp(200px, 29vw, 390px);
-    background: radial-gradient(circle, var(--color-primary), transparent 70%);
-    top: -15%;
-    left: -10%;
-    transform: scale(1.54);
-    transform-origin: top left;
-  }
-
-  .orb-2 {
-    width: clamp(180px, 26vw, 325px);
-    height: clamp(180px, 26vw, 325px);
-    background: radial-gradient(circle, var(--color-secondary), transparent 70%);
-    top: 30%;
-    right: -10%;
-    opacity: 0.3;
-    transform: scale(1.54);
-    transform-origin: top right;
-  }
-
-  .orb-3 {
-    width: clamp(170px, 23vw, 312px);
-    height: clamp(170px, 23vw, 312px);
-    background: radial-gradient(circle, #e17055, transparent 70%);
-    bottom: 5%;
-    left: 20%;
-    opacity: 0.25;
-    transform: scale(1.54);
-    transform-origin: bottom left;
-  }
-
-  .orb-4 {
-    width: clamp(143px, 20vw, 260px);
-    height: clamp(143px, 20vw, 260px);
-    background: radial-gradient(circle, var(--pastel-mint), transparent 70%);
-    top: 65%;
-    right: 15%;
-    opacity: 0.18;
-    transform: scale(1.54);
-    transform-origin: bottom right;
-  }
-
-  .ambient-grid {
-    position: absolute;
-    inset: -100px;
-    background-image:
-      radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0);
-    background-size: 40px 40px;
-    opacity: 0.3;
-  }
-
-  /* ── Respect user motion preferences ───────────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-    .ambient-orb {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-
   /* Liquid Glass Card */
   .glass-card {
     background: var(--glass-bg);

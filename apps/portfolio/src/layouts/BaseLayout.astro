@@ -180,7 +180,7 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
     <Font cssVariable="--font-heading" />
     <Font cssVariable="--font-body" />
     <Font cssVariable="--font-hero" />
-    <Font cssVariable="--font-code" />
+    <Font cssVariable="--font-serif" />
     <Font cssVariable="--font-script" />
 
     <!-- Keywords (semantic crawlers) -->
@@ -194,17 +194,8 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
   </head>
 
   <body>
-    <!-- Fullscreen Background Canvas -->
+    <!-- Ambient sky: starfield, nebula glows, vignette and film grain -->
     <BackgroundCanvas />
-
-    <!-- Ambient Parallax Orbs -->
-    <div class="ambient-bg" aria-hidden="true" id="ambient-bg">
-      <div class="ambient-orb orb-1" data-parallax-speed="0.25"></div>
-      <div class="ambient-orb orb-2" data-parallax-speed="-0.35"></div>
-      <div class="ambient-orb orb-3" data-parallax-speed="0.15"></div>
-      <div class="ambient-orb orb-4" data-parallax-speed="-0.2"></div>
-      <div class="ambient-grid" data-parallax-speed="0.08"></div>
-    </div>
 
     <slot />
 
@@ -238,35 +229,6 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
       );
 
       document.querySelectorAll("section, footer").forEach((el) => offscreenObserver.observe(el));
-
-      // 2. High-Performance Background Parallax
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReducedMotion) {
-        const parallaxElements = document.querySelectorAll<HTMLElement>("[data-parallax-speed]");
-        let ticking = false;
-
-        function updateBackgroundParallax() {
-          const scrollY = window.scrollY;
-          parallaxElements.forEach((el) => {
-            const speed = parseFloat(el.getAttribute("data-parallax-speed") || "0.1");
-            el.style.transform = `translate3d(0, ${(scrollY * speed).toFixed(2)}px, 0)`;
-          });
-          ticking = false;
-        }
-
-        window.addEventListener(
-          "scroll",
-          () => {
-            if (!ticking) {
-              window.requestAnimationFrame(updateBackgroundParallax);
-              ticking = true;
-            }
-          },
-          { passive: true },
-        );
-
-        updateBackgroundParallax();
-      }
     </script>
   </body>
 </html>

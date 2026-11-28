@@ -55,11 +55,11 @@ export default defineConfig({
     },
     {
       provider: fontProviders.google(),
-      name: 'Press Start 2P',
-      cssVariable: '--font-code',
-      weights: ['400'],
-      styles: ['normal'],
-      fallbacks: ['system-ui', 'monospace']
+      name: 'Cormorant Garamond',
+      cssVariable: '--font-serif',
+      weights: ['400 600'],
+      styles: ['normal', 'italic'],
+      fallbacks: ['Garamond', 'Times New Roman', 'serif']
     }
   ],
   i18n: {
