@@ -191,7 +191,9 @@ const closingY = cardYOffset(cards.length, true);
     top: 0;
     height: 100svh;
     min-height: 620px;
-    overflow: hidden;
+    /* clip, not hidden: a hidden box can still be scrolled by focus or find-in-page, which slid the
+       whole track out of view for keyboard users */
+    overflow: clip;
     perspective: 1400px;
   }
 
@@ -463,6 +465,34 @@ const closingY = cardYOffset(cards.length, true);
     }
   }
 
+  /* Landscape phones: the frame is the viewport, so drop images and tighten cards to keep the HUD on screen */
+  @media (max-height: 520px) {
+    .hz-pin {
+      min-height: 0;
+    }
+
+    .card-img {
+      display: none;
+    }
+
+    .card-body {
+      padding: 14px 18px 16px;
+    }
+
+    .card-desc {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hz-hud {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    }
+  }
+
   /* Reduced motion: no pin, no camera — a native horizontal scroller with snap */
   @media (prefers-reduced-motion: reduce) {
     .hz-pin {
@@ -498,6 +528,7 @@ const closingY = cardYOffset(cards.length, true);
   import { hzProgress, cardPose, nearestCardIndex, labelAt } from "../../scripts/cinema/timeline.ts";
 
   const hz = document.getElementById("timeline-hz");
+  const pin = document.getElementById("timeline-pin");
   const track = document.getElementById("timeline-track");
   const yearWrap = document.getElementById("timeline-yearwrap");
   const bigYear = document.getElementById("timeline-year");
@@ -505,7 +536,7 @@ const closingY = cardYOffset(cards.length, true);
   const now = document.getElementById("timeline-now");
   const fill = document.getElementById("timeline-fill");
 
-  if (hz && track && yearWrap && bigYear && ticks && now && fill && !reducedMotion) {
+  if (hz && pin && track && yearWrap && bigYear && ticks && now && fill && !reducedMotion) {
     const cards = Array.from(track.querySelectorAll<HTMLElement>(".card"));
     const labels = cards.map((c) => c.dataset.label ?? null);
     const offsets = cards.map((c) => Number(c.dataset.y || 0));
@@ -518,10 +549,22 @@ const closingY = cardYOffset(cards.length, true);
     onMeasure(() => {
       track.style.transform = "translate3d(0, -50%, 0)";
       cards.forEach((c) => (c.style.transform = "none"));
+      pin.scrollLeft = 0;
       travel = Math.max(0, track.scrollWidth - window.innerWidth);
-      hz.style.height = `${travel + window.innerHeight}px`;
+      // The pin's own height (100svh, or its min-height), not innerHeight: stable when phone
+      // toolbars collapse, and correct when the min-height is taller than the viewport
+      hz.style.height = `${travel + pin.offsetHeight}px`;
       centers = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
       hzTop = docTop(hz);
+    });
+
+    // Keyboard focus on a card's link: move the camera so that card sits in the centre of the frame
+    track.addEventListener("focusin", (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".card");
+      const i = card ? cards.indexOf(card) : -1;
+      if (i < 0) return;
+      const offset = Math.max(0, Math.min(travel, centers[i] - window.innerWidth / 2));
+      window.scrollTo({ top: hzTop + offset, behavior: "instant" });
     });
 
     onFrame((scrollY) => {

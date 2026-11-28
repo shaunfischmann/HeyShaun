@@ -88,8 +88,23 @@ export function initCinema(): void {
   if (started) return;
   started = true;
 
-  requestAnimationFrame(measure);
-  document.fonts?.ready.then(() => requestAnimationFrame(measure));
+  // A deep link (/en/#art from another page, the language switcher) is resolved by the browser before
+  // the pinned sections get their real heights, so it lands mid-timeline. Re-apply the hash after the
+  // initial measures, unless the visitor has already started scrolling or this is a reload/back.
+  let visitorMoved = false;
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    window.addEventListener(type, () => (visitorMoved = true), { once: true, passive: true });
+  }
+  const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const freshNavigation = !nav || nav.type === "navigate";
+  const measureAndRestoreHash = () => {
+    measure();
+    if (visitorMoved || !freshNavigation || location.hash.length < 2) return;
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
+  };
+
+  requestAnimationFrame(measureAndRestoreHash);
+  document.fonts?.ready.then(() => requestAnimationFrame(measureAndRestoreHash));
 
   window.addEventListener(
     "scroll",

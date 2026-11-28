@@ -451,6 +451,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   let lbMax = 0;
   let heroTop = 0;
   let heroH = 0;
+  let pinH = 0;
   let progress = 0;
   let mx = 0;
   let my = 0;
@@ -500,6 +501,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
 
     heroTop = docTop(hero);
     heroH = hero.offsetHeight;
+    pinH = fh;
     apply();
   }
 
@@ -518,9 +520,11 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   }
 
   onMeasure(layout);
-  onFrame((scrollY, vh) => {
+  onFrame((scrollY) => {
     if (reducedMotion) return;
-    progress = heroProgress(scrollY, heroTop, heroH, vh);
+    // Pinned distance is the section minus the pin's own height (its min-height can exceed the
+    // viewport on landscape phones), so the push-in always completes before the frame releases
+    progress = heroProgress(scrollY, heroTop, heroH, pinH);
     apply();
   });
 

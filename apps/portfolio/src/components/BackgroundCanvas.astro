@@ -117,20 +117,24 @@
     build();
     draw(performance.now());
 
-    // Twinkle at ~20fps while the tab is visible; reduced motion draws only on scroll.
-    if (!reduced) {
-      let last = 0;
-      const loop = (t: number) => {
-        if (!document.hidden && t - last > 50) {
-          draw(t);
-          last = t;
-        }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
-    } else {
-      window.addEventListener("scroll", () => draw(0), { passive: true });
-    }
+    // Twinkle at ~20fps, but only while there is something to draw: dark theme, tab visible, motion allowed.
+    // In light theme the canvas is cleared once and the loop stops; theme and visibility changes restart it.
+    let raf = 0;
+    let last = 0;
+    const shouldRun = () => !reduced && !document.hidden && isDark();
+    const loop = (t: number) => {
+      if (t - last > 50) {
+        draw(t);
+        last = t;
+      }
+      raf = shouldRun() ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => {
+      if (!raf && shouldRun()) raf = requestAnimationFrame(loop);
+    };
+    kick();
+    document.addEventListener("visibilitychange", kick);
+    if (reduced) window.addEventListener("scroll", () => draw(0), { passive: true });
 
     let resizeTimer: number | undefined;
     window.addEventListener("resize", () => {
@@ -141,7 +145,10 @@
       }, 140);
     });
 
-    new MutationObserver(() => draw(performance.now())).observe(root, {
+    new MutationObserver(() => {
+      draw(performance.now());
+      kick();
+    }).observe(root, {
       attributes: true,
       attributeFilter: ["data-theme"],
     });

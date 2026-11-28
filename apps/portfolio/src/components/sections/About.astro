@@ -483,13 +483,16 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
     function frame(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
+      const goal = hovering || reducedMotion ? 0 : 0.2;
       if (!drag) {
-        const goal = hovering || reducedMotion ? 0 : 0.2;
         spin += (goal - spin) * Math.min(1, dt * 1.6);
         ay += spin * dt;
       }
       render();
-      raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;
+      // Nothing left to animate (hovered, or reduced motion): stop until something kicks the loop again
+      const settled = !drag && goal === 0 && Math.abs(spin) < 0.003; // < 0.2°/s: invisible, snap to rest
+      if (settled) spin = 0;
+      raf = visible && !document.hidden && !settled ? requestAnimationFrame(frame) : 0;
     }
 
     function kick() {
@@ -514,6 +517,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
     globe.addEventListener("pointerleave", () => {
       hovering = false;
       if (!globe.contains(document.activeElement)) info.textContent = defaultInfo;
+      kick(); // resume the spin
     });
     globe.addEventListener("pointerenter", () => (hovering = true));
 
@@ -539,6 +543,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
     const endDrag = () => {
       drag = null;
       globe.classList.remove("is-dragging");
+      kick();
     };
     globe.addEventListener("pointerup", endDrag);
     globe.addEventListener("pointercancel", endDrag);
