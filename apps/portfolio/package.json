@@ -12,7 +12,7 @@
     "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.0",
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/sitemap": "^3.7.4",
     "@heyshaun/design-tokens": "workspace:*",
     "@heyshaun/utils": "workspace:*",
