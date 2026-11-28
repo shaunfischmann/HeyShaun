@@ -1,5 +1,6 @@
 ---
 import eventsData from "../../data/EventsData.json";
+import Chapter from "../cinema/Chapter.astro";
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
 import { Link } from "@lucide/astro";
@@ -129,19 +130,7 @@ function resolveImageData(imagePath?: string) {
 
 <section id="timeline" class="section" aria-labelledby="timeline-heading">
   <div class="container">
-    <div class="timeline-header section-header">
-      <p class="section-tag">
-        {t.timeline?.tag || "Timeline"}
-      </p>
-      <h2 id="timeline-heading" class="section-title" data-delay="1">
-        <span class="gradient-text">
-          {t.timeline?.heading || "Work & Personal Journey"}
-        </span>
-      </h2>
-      <p class="section-sub" data-delay="2">
-        {t.timeline?.sub || ""}
-      </p>
-    </div>
+    <Chapter kicker={t.chapter.two} title={t.timeline.chapter_title} headingId="timeline-heading" />
 
     <div class="timeline-container" id="timeline-container">
       <!-- Continuous Spline Curved SVG Line -->

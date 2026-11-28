@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, Maximize2, X, ChevronLeft, ChevronRight } from "@lucide/astro";
 import { getImage } from "astro:assets";
+import Chapter from "../cinema/Chapter.astro";
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
 
@@ -131,6 +132,7 @@ if (isHomepage) {
 
 <section id="art" class="section" aria-labelledby="art-heading">
   <div class="container">
+    {isHomepage && <Chapter kicker={t.chapter.three} title="Shaun" outline=".AI" headingId="art-heading" />}
     <div class="art-header section-header">
       {
         !isHomepage && (
@@ -141,11 +143,19 @@ if (isHomepage) {
         )
       }
 
-      <p class="section-tag" data-reveal>{t.art.tag}</p>
-      <HeadingTag id="art-heading" class="section-title" data-reveal data-delay="1">
-        <span class="gradient-text">{t.art.heading}</span>
-      </HeadingTag>
-      <p class="section-sub" data-reveal data-delay="2" set:html={t.art.sub} />
+      {
+        !isHomepage && (
+          <>
+            <p class="section-tag" data-reveal>
+              {t.art.tag}
+            </p>
+            <HeadingTag id="art-heading" class="section-title" data-reveal data-delay="1">
+              <span class="gradient-text">{t.art.heading}</span>
+            </HeadingTag>
+            <p class="section-sub" data-reveal data-delay="2" set:html={t.art.sub} />
+          </>
+        )
+      }
     </div>
 
     <!-- Responsive Max-Width Grid -->

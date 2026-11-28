@@ -1,0 +1,65 @@
+---
+// Chapter title card: an eyebrow ("Chapter I") over a Notable title that flies in from depth.
+// The fly-in is driven by the scroll engine through [data-chapter] (see scripts/cinema/engine.ts).
+export interface Props {
+  kicker: string;
+  title: string;
+  /** Optional outlined suffix, e.g. ".AI" */
+  outline?: string;
+  headingId: string;
+}
+
+const { kicker, title, outline, headingId } = Astro.props;
+---
+
+<header class="chapter">
+  <p class="ch-kicker">{kicker}</p>
+  <h2 id={headingId} class="ch-title" data-chapter>
+    {title}{outline && <span class="o">{outline}</span>}
+  </h2>
+</header>
+
+<style>
+  .chapter {
+    text-align: center;
+    padding-block: clamp(80px, 11vw, 160px) clamp(44px, 5vw, 72px);
+    padding-inline: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    overflow-x: clip;
+  }
+
+  .ch-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0 0 16px;
+    font: italic 500 clamp(20px, 2vw, 26px) / 1 var(--font-serif);
+    color: var(--cine-violet);
+  }
+
+  .ch-kicker::before,
+  .ch-kicker::after {
+    content: "";
+    width: 52px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .ch-title {
+    --ls: 0em;
+    margin: 0;
+    font: 400 clamp(52px, 10.5vw, 160px) / 0.82 var(--font-hero);
+    color: var(--cine-name);
+    text-transform: uppercase;
+    letter-spacing: var(--ls);
+    text-wrap: balance;
+    transform-origin: 50% 60%;
+    will-change: transform, filter, opacity;
+  }
+
+  .ch-title .o {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.012em) var(--cine-violet);
+  }
+</style>

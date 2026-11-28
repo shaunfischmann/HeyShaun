@@ -201,6 +201,9 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
 
     <!-- Scroll reveal observer & Background Parallax script -->
     <script>
+      import { initCinema } from "../scripts/cinema/engine.ts";
+      initCinema();
+
       // 1. Universal Scroll Reveal Observer
       //    Handles all [data-reveal] variants including clip, slide, pop, scale
       const revealObserver = new IntersectionObserver(

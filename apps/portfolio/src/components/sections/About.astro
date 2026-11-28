@@ -12,6 +12,7 @@ import {
 } from "@lucide/astro";
 
 import skillsData from "../../data/SkillsData.json";
+import Chapter from "../cinema/Chapter.astro";
 
 type Category = "Tech" | "Creative" | "Hobby";
 
@@ -81,13 +82,7 @@ function getSvgContent(iconPath?: string): string {
 
 <section id="about" class="section" aria-labelledby="about-heading">
   <div class="container">
-    <div class="about-header section-header">
-      <p class="section-tag" data-reveal>{t.about.tag}</p>
-      <h2 id="about-heading" class="section-title" data-reveal data-delay="1">
-        <span class="gradient-text">{t.about.heading}</span>
-      </h2>
-      <p class="section-sub" data-reveal data-delay="1">{t.about.sub}</p>
-    </div>
+    <Chapter kicker={t.chapter.one} title={t.about.chapter_title} headingId="about-heading" />
 
     <div class="about-layout">
       <!-- Bio Card -->
