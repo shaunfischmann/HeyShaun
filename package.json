@@ -10,7 +10,9 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "preview": "turbo preview",
-    "dev:portfolio": "turbo dev --filter=@heyshaun/portfolio"
+    "dev:portfolio": "turbo dev --filter=@heyshaun/portfolio",
+    "test": "pnpm --filter @heyshaun/portfolio test",
+    "test:smoke": "pnpm build && pnpm --filter @heyshaun/portfolio test:smoke"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
