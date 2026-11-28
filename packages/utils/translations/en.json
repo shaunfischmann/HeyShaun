@@ -143,7 +143,15 @@
   "footer": {
     "built": "Built with ❤️",
     "credits": " and some help",
-    "legal_notice": "Legal Notice"
+    "legal_notice": "Legal Notice",
+    "credit_written": "Written, directed & coded by",
+    "credit_vfx": "Visual effects",
+    "credit_built": "Built with",
+    "credit_built_value": "Astro, Cloudflare & some help from AI",
+    "credit_location": "Filmed on location",
+    "credit_location_value": "The south of France",
+    "credits_link": "Credits",
+    "back_to_opening": "Back to the opening"
   },
   "credits_page": {
     "title": "Credits — Shaun Fischmann",

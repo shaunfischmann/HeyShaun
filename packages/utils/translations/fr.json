@@ -143,7 +143,15 @@
   "footer": {
     "built": "Fait avec ❤️",
     "credits": " et un peu d'aide",
-    "legal_notice": "Mentions Légales"
+    "legal_notice": "Mentions Légales",
+    "credit_written": "Écrit, réalisé et codé par",
+    "credit_vfx": "Effets visuels",
+    "credit_built": "Réalisé avec",
+    "credit_built_value": "Astro, Cloudflare et un peu d’aide de l’IA",
+    "credit_location": "Tourné en décor naturel",
+    "credit_location_value": "Le sud de la France",
+    "credits_link": "Crédits",
+    "back_to_opening": "Retour au générique"
   },
   "credits_page": {
     "title": "Crédits — Shaun Fischmann",
