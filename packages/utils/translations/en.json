@@ -132,7 +132,8 @@
     "aria_view": "View image:",
     "aria_prev": "Previous image",
     "aria_next": "Next image",
-    "aria_close": "Close lightbox"
+    "aria_close": "Close lightbox",
+    "drift_hint": "Click any piece to open it"
   },
   "contact": {
     "tag": "Let's Connect",

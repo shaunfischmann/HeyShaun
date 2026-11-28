@@ -1,0 +1,319 @@
+---
+// Chapter III on the homepage: Drift, three lanes of artworks at three depths and three speeds.
+// Back lanes are smaller, dimmer and blurred; the front lane tilts and catches the light under the pointer.
+import type { Lang, Translations } from "../../i18n/utils";
+import { getTranslations } from "../../i18n/utils";
+import { getArtworks } from "../../lib/artworks";
+import { splitLanes, fillLane } from "../../scripts/cinema/drift.ts";
+import Chapter from "../cinema/Chapter.astro";
+import ArtLightbox from "./ArtLightbox.astro";
+import instagramSvg from "../../../public/icons/instagram.svg?raw";
+
+interface Props {
+  lang?: Lang;
+  t?: Translations;
+}
+
+const { lang = "en" } = Astro.props;
+const t = Astro.props.t || getTranslations(lang);
+
+const artworks = await getArtworks();
+const dealt = splitLanes(artworks);
+// Each lane loops by sliding one copy of its row, so a copy must be wider than the lane itself:
+// repeat short lanes (the back lane has the smallest cards, so it needs the most).
+const lanes = [
+  { name: "back", items: fillLane(dealt.back, 22) },
+  { name: "mid", items: fillLane(dealt.mid, 16) },
+  { name: "front", items: fillLane(dealt.front, 12) },
+] as const;
+---
+
+<section id="art" class="ai" aria-labelledby="art-heading">
+  <Chapter kicker={t.chapter.three} title="Shaun" outline=".AI" headingId="art-heading" />
+
+  <div class="ai-links" data-rise>
+    <a
+      class="btn btn--ghost insta"
+      href="https://www.instagram.com/shaun.ai/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span class="insta-icon" set:html={instagramSvg} />
+      @shaun.ai
+    </a>
+    <a class="btn btn--primary" href={`/${lang}/shaun-ai-gallery/`}>{t.art.cta_more}</a>
+  </div>
+
+  <div class="drift" id="drift">
+    {
+      lanes.map((lane) => (
+        <div class={`d-lane ${lane.name}`} data-lane={lane.name} tabindex="-1">
+          <div class="d-row">
+            {[0, 1].map((copy) =>
+              lane.items.map((art) => (
+                <button
+                  type="button"
+                  class="d-card"
+                  data-id={art.id}
+                  aria-label={`${t.art.aria_view} ${art.title}`}
+                  tabindex={lane.name !== "front" || copy === 1 ? "-1" : undefined}
+                  aria-hidden={copy === 1 ? "true" : undefined}
+                >
+                  <img src={art.src} width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />
+                  {lane.name === "front" && <span class="glare" />}
+                </button>
+              )),
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="drift-foot"><span>{t.art.drift_hint}</span></div>
+</section>
+
+<ArtLightbox artworks={artworks} t={t} />
+
+<style>
+  .ai {
+    overflow: clip;
+    padding-bottom: clamp(24px, 4vw, 56px);
+  }
+
+  .ai-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: clamp(24px, 4vw, 48px);
+    padding-inline: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+  }
+
+  .insta-icon {
+    display: inline-grid;
+    color: #e1306c;
+  }
+
+  .insta-icon :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ── Drift ── */
+  .drift {
+    position: relative;
+    height: clamp(400px, 46vw, 640px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+
+  .d-lane {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    will-change: transform;
+  }
+
+  .d-lane.back {
+    top: 2%;
+    z-index: 1;
+  }
+
+  .d-lane.mid {
+    top: 19%;
+    z-index: 2;
+  }
+
+  .d-lane.front {
+    bottom: 3%;
+    z-index: 3;
+  }
+
+  .d-row {
+    display: flex;
+    gap: var(--g);
+    /* trailing gap so translateX(-50%) lands exactly on the second copy: a seamless loop */
+    padding-right: var(--g);
+    width: max-content;
+    animation: drift var(--t) linear infinite;
+  }
+
+  .back .d-row {
+    --h: clamp(90px, 9vw, 135px);
+    --g: 12px;
+    --t: 210s;
+    opacity: 0.45;
+    filter: blur(2.4px) saturate(0.7);
+  }
+
+  .mid .d-row {
+    --h: clamp(140px, 14vw, 205px);
+    --g: 16px;
+    --t: 135s;
+    opacity: 0.8;
+    filter: blur(0.7px);
+  }
+
+  .front .d-row {
+    --h: clamp(200px, 22vw, 310px);
+    --g: 24px;
+    --t: 90s;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .d-card {
+    position: relative;
+    flex: none;
+    height: var(--h);
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--color-surface);
+    box-shadow: 0 26px 44px -24px rgba(0, 0, 0, 0.75);
+    transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1));
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s;
+  }
+
+  .d-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .front .d-card:hover,
+  .front .d-card:focus-visible {
+    --sc: 1.07;
+    z-index: 2;
+    box-shadow:
+      0 40px 60px -26px rgba(0, 0, 0, 0.85),
+      0 0 50px -12px var(--cine-glow-v);
+    transition-duration: 0.12s;
+  }
+
+  .front .d-card:focus-visible {
+    outline: 2px solid var(--cine-cyan);
+    outline-offset: 3px;
+  }
+
+  .glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s;
+    mix-blend-mode: soft-light;
+    background:
+      radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, 0.8), transparent 45%),
+      linear-gradient(115deg, transparent 25%, rgba(0, 206, 201, 0.5) 45%, rgba(226, 99, 201, 0.5) 58%, transparent 75%);
+  }
+
+  .front .d-card:hover .glare {
+    opacity: 0.9;
+  }
+
+  .drift-foot {
+    display: flex;
+    justify-content: flex-end;
+    max-width: calc(1240px + 2 * clamp(16px, 4vw, 40px));
+    margin: 10px auto 0;
+    padding-inline: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    font: 500 11px / 1.5 var(--font-body);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  /* Reduced motion: lanes stand still and scroll sideways instead */
+  @media (prefers-reduced-motion: reduce) {
+    .d-row {
+      animation: none;
+    }
+
+    .d-lane {
+      left: 0;
+      right: 0;
+      overflow-x: auto;
+    }
+
+    .drift {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+</style>
+
+<script>
+  import { onFrame, onMeasure, docTop, reducedMotion } from "../../scripts/cinema/engine.ts";
+  import { LANES, laneOffset, tiltFor } from "../../scripts/cinema/drift.ts";
+
+  const drift = document.getElementById("drift");
+
+  if (drift) {
+    const lanes = Array.from(drift.querySelectorAll<HTMLElement>(".d-lane")).map((el) => ({
+      el,
+      parallax: LANES[(el.dataset.lane || "front") as keyof typeof LANES],
+    }));
+    let top = 0;
+    let height = 0;
+
+    onMeasure(() => {
+      lanes.forEach((lane) => (lane.el.style.transform = ""));
+      top = docTop(drift);
+      height = drift.offsetHeight;
+    });
+
+    // Scroll parallax per lane: the camera trucks past the three depths
+    if (!reducedMotion) {
+      onFrame((scrollY, vh) => {
+        lanes.forEach((lane) => {
+          const o = laneOffset(top - scrollY, height, vh, lane.parallax);
+          lane.el.style.transform = `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0)`;
+        });
+      });
+    }
+
+    // Any card (click or Enter) opens the shared lightbox
+    drift.addEventListener("click", (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".d-card");
+      if (card?.dataset.id) {
+        window.dispatchEvent(new CustomEvent("artlightbox:open", { detail: { id: card.dataset.id } }));
+      }
+    });
+
+    // Front cards tilt and catch the light under the pointer
+    drift.addEventListener("pointermove", (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".front .d-card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const u = (e.clientX - r.left) / r.width;
+      const v = (e.clientY - r.top) / r.height;
+      const tilt = tiltFor(u, v);
+      card.style.setProperty("--rx", `${tilt.rx.toFixed(1)}deg`);
+      card.style.setProperty("--ry", `${tilt.ry.toFixed(1)}deg`);
+      card.style.setProperty("--mx", `${(u * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(v * 100).toFixed(1)}%`);
+    });
+
+    drift.addEventListener("pointerout", (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".d-card");
+      if (card && !card.contains(e.relatedTarget as Node | null)) {
+        card.style.removeProperty("--rx");
+        card.style.removeProperty("--ry");
+      }
+    });
+  }
+</script>

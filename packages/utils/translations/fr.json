@@ -132,7 +132,8 @@
     "aria_view": "Voir l'image :",
     "aria_prev": "Image précédente",
     "aria_next": "Image suivante",
-    "aria_close": "Fermer la visionneuse"
+    "aria_close": "Fermer la visionneuse",
+    "drift_hint": "Cliquez sur une œuvre pour l’ouvrir"
   },
   "contact": {
     "tag": "Restons en Contact",

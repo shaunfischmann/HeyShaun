@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Nav from "../../components/Nav.astro";
-import AiArt from "../../components/sections/AiArt.astro";
+import ArtGallery from "../../components/art/ArtGallery.astro";
 import Contact from "../../components/sections/Contact.astro";
 import { LANGS, getTranslations } from "../../i18n/utils";
 import type { Lang } from "../../i18n/utils";
@@ -23,7 +23,7 @@ const t = getTranslations(lang);
 >
   <Nav lang={lang} isHomepage={false} currentPath="/shaun-ai-gallery" />
   <main id="main-content">
-    <AiArt isHomepage={false} lang={lang} t={t} />
+    <ArtGallery lang={lang} t={t} />
     <Contact lang={lang} t={t} />
   </main>
 </BaseLayout>
