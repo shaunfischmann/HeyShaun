@@ -26,9 +26,7 @@
     "aria_portrait": "Portrait of Shaun Fischmann"
   },
   "about": {
-    "tag": "About me",
     "heading": "Skills, tools & passions",
-    "sub": "A blend of technical backend expertise and creative hobbies.",
     "filter_tech": "Tech",
     "filter_creative": "Creative",
     "filter_hobby": "Hobby",
@@ -91,9 +89,6 @@
     "stat_languages": "Languages spoken"
   },
   "timeline": {
-    "tag": "Timeline",
-    "heading": "Work & Personal Journey",
-    "sub": "A quick look at what I have been up to these last few years.",
     "event_born_title": "And there I was...",
     "event_born_desc": "",
     "event_some_stuff_title": "Early life",
@@ -141,8 +136,6 @@
     "sub": "Whether you have a project in mind, or want to talk web development, Proptech, AI, feel free to connect or drop me a message."
   },
   "footer": {
-    "built": "Built with ❤️",
-    "credits": " and some help",
     "legal_notice": "Legal Notice",
     "credit_written": "Written, directed & coded by",
     "credit_vfx": "Visual effects",

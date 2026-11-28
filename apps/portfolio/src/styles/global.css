@@ -124,8 +124,6 @@
     --cine-planet-b: #07070c;
     --cine-rim: rgba(110, 236, 230, 0.85);
     --cine-year-stroke: rgba(190, 190, 255, 0.18);
-    --cine-btn-bg: #f2eadf;
-    --cine-btn-fg: #111018;
     --cine-bar: rgba(7, 7, 12, 0.6);
     --cine-grid-dot: transparent;
   }
@@ -211,8 +209,6 @@
     --cine-planet-b: #f3f2f7;
     --cine-rim: rgba(108, 92, 231, 0.55);
     --cine-year-stroke: rgba(40, 36, 80, 0.12);
-    --cine-btn-bg: #15141c;
-    --cine-btn-fg: #f3f2f7;
     --cine-bar: rgba(243, 242, 247, 0.72);
     --cine-grid-dot: rgba(40, 36, 80, 0.12);
   }
@@ -613,40 +609,6 @@
   }
 
   /* Standardized Filter Bar & Buttons */
-  .filter-group {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .filter-btn {
-    padding: clamp(0.375rem, 1vw, 0.5rem) clamp(0.875rem, 1.5vw, 1.25rem);
-    border-radius: var(--radius-full);
-    font-family: var(--font-heading);
-    font-size: clamp(0.75rem, 1vw, 0.8125rem);
-    font-weight: 600;
-    cursor: pointer;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: var(--glass-blur);
-    color: var(--color-text-muted);
-    transition:
-      color var(--transition-base),
-      background-color var(--transition-base),
-      border-color var(--transition-base),
-      box-shadow var(--transition-base);
-    box-shadow: var(--neu-shadow-outset);
-  }
-
-  .filter-btn:hover,
-  .filter-btn.active {
-    color: #fff;
-    background: var(--color-primary);
-    border-color: transparent;
-    box-shadow:
-      0 4px 16px var(--glow-primary),
-      var(--neu-shadow-outset);
-  }
 }
 
 /* ── Keyframes ──────────────────────────────────────────────── */
