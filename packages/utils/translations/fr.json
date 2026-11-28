@@ -118,7 +118,11 @@
     "event_personal_portfolio_desc": "J'ai enfin sauté le pas après des années de réflexion et d'hésitation (et aussi par manque de temps). Grâce aux outils IA, le développement a été fluide et passionnant, me permettant d'expérimenter de nouvelles technologies et fonctionnalités UI/UX très rapidement.",
     "event_apimo_partners_title": "Lancement d'apimo.heyshaun.fr",
     "event_apimo_partners_desc": "Création d'une constellation des 500+ intégrations d'Apimo (portails, fichiers MLS et outils proptech) en six langues, pour que les agences vérifient que leurs outils fonctionnent avec Apimo et que les entreprises découvrent comment devenir partenaire.",
-    "chapter_title": "Le parcours"
+    "chapter_title": "Le parcours",
+    "now": "Maintenant",
+    "to_be_continued": "À suivre…",
+    "cat_work": "Travail",
+    "cat_milestone": "Étape"
   },
   "art": {
     "tag": "AI-generated, human-curated content",
