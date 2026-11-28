@@ -228,7 +228,8 @@
 
   html, body {
     max-width: 100%;
-    overflow-x: hidden;
+    /* clip, not hidden: hidden would make <body> a scroll container and break the sticky pinned sections */
+    overflow-x: clip;
   }
 
   html {
@@ -278,6 +279,15 @@
 
 /* ── Utilities ──────────────────────────────────────────────── */
 @layer utilities {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   /* Gradient Text */
   .gradient-text {
     background: var(--gradient-text);
@@ -541,16 +551,6 @@
   .section {
     padding: var(--section-padding) 0 0;
     position: relative;
-  }
-
-  /* Main Content Offset (prevents side menu overlap on desktop — aligns with --lg nav breakpoint) */
-  @media (--lg) {
-    #main-content > section,
-    #main-content > footer,
-    #main-content > .site-footer {
-      padding-left: clamp(100px, 9vw, 140px);
-      padding-right: clamp(100px, 9vw, 140px);
-    }
   }
 
   .container {
