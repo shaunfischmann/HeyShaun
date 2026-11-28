@@ -122,7 +122,7 @@ const sayParts = sayLines(t.contact.heading);
   }
 
   .c-hey {
-    margin: 0 0 8px;
+    margin: 0 0 clamp(26px, 2.2vw, 32px);
     font: 400 clamp(24px, 2.8vw, 38px) / 1 var(--font-script);
     color: var(--cine-cyan);
     transform: rotate(-4deg);
@@ -136,6 +136,8 @@ const sayParts = sayLines(t.contact.heading);
     width: max-content;
     margin: 0 auto;
     font: 400 12vw / 0.8 var(--font-hero);
+    /* Notable draws its capitals ~0.1em below a 0.8 line box: keep them inside the box */
+    padding-bottom: 0.12em;
     color: var(--cine-name);
     text-transform: uppercase;
     white-space: nowrap;
@@ -155,7 +157,7 @@ const sayParts = sayLines(t.contact.heading);
 
   .fin-sub {
     max-width: 46ch;
-    margin: 28px auto;
+    margin: clamp(44px, 5vw, 72px) auto 28px;
     color: var(--color-text-muted);
     font-size: 17px;
   }
@@ -336,13 +338,16 @@ const sayParts = sayLines(t.contact.heading);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px 20px;
+    gap: 4px 20px;
     margin: 40px 0 0;
     font-size: 13px;
     color: var(--color-text-faint);
   }
 
+  /* 13px links get padding up to a 24px+ tap target */
   .legal a {
+    display: inline-block;
+    padding-block: 5px;
     color: var(--color-text-muted);
     text-decoration: none;
   }

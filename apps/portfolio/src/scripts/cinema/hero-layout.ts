@@ -9,24 +9,23 @@ export interface HeroLayoutInput {
   /** rendered heights of the fitted SHAUN and FISCHMANN lines */
   h1: number;
   h2: number;
-  /** billing block height and letterbox bar height */
+  /** billing block height */
   billingH: number;
-  lbH: number;
   /** width the name was fitted to; defaults to the full heroNameWidth(fw) */
   nameWidth?: number;
 }
 
 // The portrait and the name share the space between the nav (top) and the billing block (bottom).
 const NAV_CLEARANCE = 78;
-const billingTop = (fh: number, billingH: number, lbH: number) => fh - lbH - 26 - billingH;
+const billingTop = (fh: number, billingH: number) => fh - 26 - billingH;
 
 /**
  * Tallest the two name lines may be (gap included) so the portrait's head still fits above them and
  * the billing block below: 60% of the space between the nav and the billing block. On short laptop
  * windows the full-width name is taller than this, so it is fitted to a narrower width instead.
  */
-export const maxNameHeight = (fh: number, billingH: number, lbH: number): number =>
-  Math.max(0, (billingTop(fh, billingH, lbH) - 18 - NAV_CLEARANCE) * 0.6);
+export const maxNameHeight = (fh: number, billingH: number): number =>
+  Math.max(0, (billingTop(fh, billingH) - 18 - NAV_CLEARANCE) * 0.6);
 
 export interface HeroLayout {
   W: number;
@@ -42,14 +41,14 @@ export interface HeroLayout {
   flareTop: number;
 }
 
-export function heroLayout({ fw, fh, h1, h2, billingH, lbH, nameWidth }: HeroLayoutInput): HeroLayout {
+export function heroLayout({ fw, fh, h1, h2, billingH, nameWidth }: HeroLayoutInput): HeroLayout {
   const W = nameWidth ?? heroNameWidth(fw);
   const x0 = (fw - W) / 2;
   const gap = h2 * 0.06;
   const nameH = h1 + gap + h2;
 
   // Space the portrait may use: below the nav, above the billing block.
-  const billTop = billingTop(fh, billingH, lbH);
+  const billTop = billingTop(fh, billingH);
   const top = NAV_CLEARANCE;
   const bot = billTop - 18;
 

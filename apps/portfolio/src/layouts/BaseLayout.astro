@@ -140,6 +140,9 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
       })();
     </script>
 
+    <!-- Page-specific early work that must run before the stylesheets (e.g. the LCP portrait preload) -->
+    <slot name="head" />
+
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Shaun Fischmann" />
@@ -179,7 +182,8 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
 
     <Font cssVariable="--font-heading" />
     <Font cssVariable="--font-body" />
-    <Font cssVariable="--font-hero" />
+    <!-- Notable sets every title and the fitted hero name: fetch it with the page, not after the CSS -->
+    <Font cssVariable="--font-hero" preload />
     <Font cssVariable="--font-serif" />
     <Font cssVariable="--font-script" />
 

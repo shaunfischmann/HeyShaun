@@ -3,11 +3,12 @@ export default [
   {
     name: "hero: both name lines fitted to the same width after fonts load",
     run: async ({ open, assert }) => {
-      // Full width wherever the window is tall enough; shorter windows narrow the name (height budget)
-      for (const [vp, fullWidth] of [
-        [{ width: 1920, height: 1080 }, true],
-        [{ width: 390, height: 844 }, true],
-        [{ width: 1440, height: 900 }, false],
+      // Full width wherever the window is tall enough; short laptop windows narrow the name (height budget)
+      for (const [vp, fit] of [
+        [{ width: 1920, height: 1080 }, "full"],
+        [{ width: 390, height: 844 }, "full"],
+        [{ width: 1512, height: 757 }, "narrow"],
+        [{ width: 1440, height: 900 }, "either"],
       ]) {
         const { page } = await open("/en/", vp);
         const [a, b, target] = await page.evaluate(() => {
@@ -18,9 +19,11 @@ export default [
             Math.min(1160, innerWidth - 2 * g),
           ];
         });
-        const where = `${vp.width}×${vp.height}: ${a}, ${b} vs ${target}`;
+        const where = `${vp.width}×${vp.height} (${fit}): ${a}, ${b} vs ${target}`;
         assert.ok(Math.abs(a - b) <= 2, where);
-        assert.ok(fullWidth ? Math.abs(a - target) <= 2 : a <= target + 2, where);
+        if (fit === "full") assert.ok(Math.abs(a - target) <= 2, where);
+        if (fit === "narrow") assert.ok(a < target - 20, where);
+        if (fit === "either") assert.ok(a <= target + 2, where);
       }
     },
   },
@@ -38,10 +41,9 @@ export default [
     },
   },
   {
-    name: "hero: theme toggle shows the other portrait and drops the letterbox in light",
+    name: "hero: theme toggle shows the other portrait",
     run: async ({ open, assert }) => {
       const { page, errors } = await open("/en/", { theme: "dark" });
-      assert.ok((await page.$eval(".hero-lb", (e) => e.offsetHeight)) > 0);
       await page.click("#theme-toggle");
       await page.waitForTimeout(300);
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
@@ -49,7 +51,6 @@ export default [
         const i = document.querySelector("#hero-port .portrait-img--light");
         return i.offsetWidth > 0 && i.complete && i.naturalWidth > 0;
       });
-      assert.equal(await page.$eval(".hero-lb", (e) => e.offsetHeight), 0);
       assert.deepEqual(errors, []);
     },
   },

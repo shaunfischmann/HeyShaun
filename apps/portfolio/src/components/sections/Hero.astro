@@ -1,8 +1,6 @@
 ---
-import { getImage } from "astro:assets";
-import darkShaunImport from "../../assets/avatar/dark-shaun-transparent.webp";
-import lightShaunImport from "../../assets/avatar/light-shaun-transparent.webp";
 import { Send } from "@lucide/astro";
+import { PORTRAIT_SIZES, getPortraits } from "../../lib/portraits.ts";
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
 
@@ -14,23 +12,7 @@ export interface Props {
 const { lang = "en" } = Astro.props;
 const t = Astro.props.t || getTranslations(lang);
 
-// ── Build-Time Image Processing ──────────
-const widths = [400, 800, 1600];
-
-const lightImage = await getImage({
-  src: lightShaunImport,
-  widths,
-  format: "webp",
-});
-
-const darkImage = await getImage({
-  src: darkShaunImport,
-  widths,
-  format: "webp",
-});
-
-// The portrait is at most ~630px tall in the opening titles
-const responsiveSizes = "(max-width: 48em) 95vw, 640px";
+const { light, dark } = await getPortraits();
 
 // "Technical Partnership Manager & Web Developer": the ampersand is set in Oleo Script
 const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
@@ -55,31 +37,14 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
           <div class="port" id="hero-port">
             <!--
               Both portraits are lazy so the hidden one (display: none) is never downloaded;
-              the one matching the theme set in <head> is preloaded right away instead.
+              the one matching the theme is preloaded from <head> instead (PortraitPreload).
             -->
-            <script
-              is:inline
-              define:vars={{
-                lightSrcset: lightImage.srcSet.attribute,
-                darkSrcset: darkImage.srcSet.attribute,
-                sizes: responsiveSizes,
-              }}
-            >
-              var link = document.createElement("link");
-              link.rel = "preload";
-              link.as = "image";
-              link.fetchPriority = "high";
-              link.imageSrcset =
-                document.documentElement.getAttribute("data-theme") === "dark" ? darkSrcset : lightSrcset;
-              link.imageSizes = sizes;
-              document.head.appendChild(link);
-            </script>
             <img
-              src={lightImage.src}
-              srcset={lightImage.srcSet.attribute}
-              sizes={responsiveSizes}
-              width={lightShaunImport.width}
-              height={lightShaunImport.height}
+              src={light.image.src}
+              srcset={light.image.srcSet.attribute}
+              sizes={PORTRAIT_SIZES}
+              width={light.width}
+              height={light.height}
               alt=""
               loading="lazy"
               fetchpriority="high"
@@ -87,11 +52,11 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
               class="portrait-img portrait-img--light"
             />
             <img
-              src={darkImage.src}
-              srcset={darkImage.srcSet.attribute}
-              sizes={responsiveSizes}
-              width={darkShaunImport.width}
-              height={darkShaunImport.height}
+              src={dark.image.src}
+              srcset={dark.image.srcSet.attribute}
+              sizes={PORTRAIT_SIZES}
+              width={dark.width}
+              height={dark.height}
               alt=""
               loading="lazy"
               fetchpriority="high"
@@ -124,8 +89,13 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
       </div>
     </div>
     <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
-    <div class="hero-lb hero-lb--top" aria-hidden="true"></div>
-    <div class="hero-lb hero-lb--bot" aria-hidden="true"></div>
+    <noscript
+      ><style>
+        .hero .scene {
+          visibility: visible !important;
+        }
+      </style></noscript
+    >
   </div>
 </section>
 
@@ -136,30 +106,11 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   }
 
   .hero-pin {
-    --lb: 0px;
     position: sticky;
     top: 0;
     height: 100svh;
     min-height: 560px;
     overflow: hidden;
-  }
-
-  .hero-lb {
-    position: absolute;
-    z-index: 6;
-    left: 0;
-    right: 0;
-    height: var(--lb);
-    background: var(--cine-letterbox);
-    pointer-events: none;
-  }
-
-  .hero-lb--top {
-    top: 0;
-  }
-
-  .hero-lb--bot {
-    bottom: 0;
   }
 
   /* ── 3D scene ── */
@@ -168,6 +119,24 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     inset: 0;
     perspective: 1000px;
     perspective-origin: 50% 45%;
+  }
+
+  /* Hidden until the script has placed every layer (they start at their unpositioned CSS spots), and the
+     name until Notable can draw it at its fitted size. If the script never runs, both show anyway. */
+  .hero-pin:not(.is-set) .scene {
+    visibility: hidden;
+    animation: hero-failsafe 0s 2.5s forwards;
+  }
+
+  .hero-pin:not(.has-name) .w {
+    visibility: hidden;
+    animation: hero-failsafe 0s 3.5s forwards;
+  }
+
+  @keyframes hero-failsafe {
+    to {
+      visibility: visible;
+    }
   }
 
   .rig,
@@ -226,6 +195,23 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     top: 10%;
     width: 60vh;
     height: 60vh;
+    /* The portrait stands in front of SHAUN: it steps aside when pointed at (tapped on touch screens).
+       Only the zone below takes the pointer, so the images can't be dragged, saved or tap-highlighted. */
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Shaun himself, not the empty corners of the square box */
+  .port::after {
+    content: "";
+    position: absolute;
+    inset: 6% 24% 12%;
+    pointer-events: auto;
+  }
+
+  .port.is-aside {
+    opacity: 0.1;
   }
 
   .portrait-img {
@@ -302,7 +288,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     z-index: 5;
     left: 0;
     right: 0;
-    bottom: calc(var(--lb) + 26px);
+    bottom: 26px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -350,7 +336,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     position: absolute;
     z-index: 5;
     right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
-    bottom: calc(var(--lb) + 30px);
+    bottom: 30px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -428,7 +414,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   const flare = $("hero-flare");
   const dust = $<HTMLCanvasElement>("hero-dust");
   const root = document.documentElement;
-  const isDark = () => getComputedStyle(root).getPropertyValue("--cine-is-dark").trim() === "1";
 
   // ── Static depth of each layer, scale-compensated so its resting size is exact ──
   const PERSPECTIVE = 1000;
@@ -437,7 +422,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     layer.style.transform = `translateZ(${z}px) scale(${((PERSPECTIVE - z) / PERSPECTIVE).toFixed(4)})`;
   });
 
-  let lbMax = 0;
   let heroTop = 0;
   let heroH = 0;
   let pinH = 0;
@@ -448,10 +432,23 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   let targetY = 0;
   let pointerRaf = 0;
 
-  // offsetWidth ignores transforms, so fitting stays right inside the 3D rig
+  // Advance widths of the two name lines in Notable, in em (measured in Chrome; the "same width" smoke
+  // check fails if the font ever changes). Fitting from these rather than from the rendered text makes
+  // the layout final on the first frame, before Notable has loaded, so nothing jumps when it lands.
+  // If Notable never arrives (web fonts blocked, or still missing after 3s), the lines are fitted to the
+  // fallback text instead.
+  const NOTABLE_EM = new Map([
+    [s1, 4.04], // SHAUN
+    [s2, 6.947], // FISCHMANN
+  ]);
+  let fitToFallback = false;
   function fit(span: HTMLElement, width: number) {
-    span.style.fontSize = "100px";
-    span.style.fontSize = `${fitFontSize(span.offsetWidth, width)}px`;
+    if (fitToFallback) {
+      span.style.fontSize = "100px";
+      span.style.fontSize = `${fitFontSize(span.offsetWidth, width)}px`; // offsetWidth ignores the 3D transforms
+    } else {
+      span.style.fontSize = `${fitFontSize(100 * (NOTABLE_EM.get(span) ?? 1), width)}px`;
+    }
   }
 
   const px = (v: number) => `${v.toFixed(2)}px`;
@@ -459,7 +456,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   function layout() {
     const fw = pin.clientWidth;
     const fh = pin.clientHeight;
-    lbMax = isDark() && !reducedMotion ? Math.round(fh * 0.055) : 0;
     const billingH = billing.offsetHeight;
 
     // Fit both lines to the full width, then narrow them if that makes the name too tall for the
@@ -468,7 +464,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     fit(s1, nameWidth);
     fit(s2, nameWidth);
     const nameH = s1.offsetHeight + s2.offsetHeight * 1.06;
-    const budget = maxNameHeight(fh, billingH, lbMax);
+    const budget = maxNameHeight(fh, billingH);
     if (nameH > budget) {
       nameWidth *= budget / nameH;
       fit(s1, nameWidth);
@@ -481,7 +477,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
       h1: s1.offsetHeight,
       h2: s2.offsetHeight,
       billingH,
-      lbH: lbMax,
       nameWidth,
     });
 
@@ -504,10 +499,11 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     heroH = hero.offsetHeight;
     pinH = fh;
     apply();
+    pin.classList.add("is-set");
   }
 
   function apply() {
-    const c = heroCamera(reducedMotion ? 0 : progress, mx, my, lbMax);
+    const c = heroCamera(reducedMotion ? 0 : progress, mx, my);
     if (!reducedMotion) {
       rig.style.transform = `translateZ(${c.rigZ.toFixed(1)}px) rotateX(${c.rotX.toFixed(3)}deg) rotateY(${c.rotY.toFixed(3)}deg)`;
     }
@@ -518,10 +514,51 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     billing.style.transform = `translateY(${c.billingY.toFixed(1)}px)`;
     // Fade the scene itself (not a panel over it) so the starfield behind stays continuous
     scene.style.opacity = (1 - c.fade).toFixed(3);
-    pin.style.setProperty("--lb", px(c.letterbox));
   }
 
   onMeasure(layout);
+  // Lay out now rather than on the engine's first measure, which only starts with the page's last script
+  layout();
+
+  // ── The name lines show once Notable can draw them (they are hidden until then, see the CSS) ──
+  const notableLoaded = () =>
+    [...document.fonts].some(
+      (f) => /^["']?Notable/.test(f.family) && !f.family.includes("fallback") && f.status === "loaded",
+    );
+  Promise.race([
+    document.fonts.load(`100px ${getComputedStyle(s1).fontFamily}`, "SHAUNFISCHMAN").catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]).then(() => {
+    if (!notableLoaded()) {
+      fitToFallback = true;
+      layout();
+    }
+    pin.classList.add("has-name");
+  });
+  // Notable arriving after the fallback took over gets its exact fit back
+  document.fonts.addEventListener("loadingdone", () => {
+    if (fitToFallback && notableLoaded()) {
+      fitToFallback = false;
+      layout();
+    }
+  });
+
+  // ── The portrait steps aside so the whole name shows ──
+  // Mouse: while the pointer really moves over Shaun (a resting cursor under a page that loads or scrolls
+  // doesn't count). Touch and pen: a tap sets it aside, another brings it back. The press records the
+  // pointer type because older Safari and Firefox fire click as a plain MouseEvent, without one.
+  let pressedWith = "mouse";
+  port.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") port.classList.add("is-aside");
+  });
+  port.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") port.classList.remove("is-aside");
+  });
+  port.addEventListener("pointerdown", (e) => (pressedWith = e.pointerType));
+  port.addEventListener("click", () => {
+    if (pressedWith !== "mouse") port.classList.toggle("is-aside");
+  });
+
   onFrame((scrollY) => {
     if (reducedMotion) return;
     // Pinned distance is the section minus the pin's own height (its min-height can exceed the
@@ -529,9 +566,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     progress = heroProgress(scrollY, heroTop, heroH, pinH);
     apply();
   });
-
-  // Letterbox only exists in dark: re-layout when the theme flips
-  new MutationObserver(layout).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ── Pointer turns the camera (eases, then stops when settled) ──
   function pointerTick() {

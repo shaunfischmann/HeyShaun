@@ -1,0 +1,25 @@
+---
+// Starts the LCP portrait download from <head>, before any stylesheet, for the theme the page opens in
+// (set by the inline theme script just above). Both <img> in the hero stay lazy, so the other theme's
+// portrait is never fetched unless the visitor switches.
+import { PORTRAIT_SIZES, getPortraits } from "../../lib/portraits.ts";
+
+const { light, dark } = await getPortraits();
+---
+
+<script
+  is:inline
+  define:vars={{
+    lightSrcset: light.image.srcSet.attribute,
+    darkSrcset: dark.image.srcSet.attribute,
+    sizes: PORTRAIT_SIZES,
+  }}
+>
+  var link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "image";
+  link.fetchPriority = "high";
+  link.imageSrcset = document.documentElement.getAttribute("data-theme") === "dark" ? darkSrcset : lightSrcset;
+  link.imageSizes = sizes;
+  document.head.appendChild(link);
+</script>

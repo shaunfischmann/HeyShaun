@@ -210,7 +210,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
 
   .bio-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     flex-wrap: wrap;
     gap: 12px;
     margin: 0 0 22px;
@@ -219,9 +219,18 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
     color: var(--color-text);
   }
 
+  .bio-head a {
+    display: block;
+    line-height: 0;
+  }
+
+  /* The wordmark's letters fill the top 40 of its 67 units (the rest is the "p" descender): drop the
+     image below the baseline until those letters, not the image box, are centred on the capitals */
   .apimo-logo {
-    height: 30px;
+    height: 1.3em;
     width: auto;
+    margin-bottom: calc(0.364em - 1.3em * 47 / 67); /* Inter's caps are 0.727em: for browsers without cap */
+    margin-bottom: calc(0.5cap - 1.3em * 47 / 67);
   }
 
   :global([data-theme="dark"]) .apimo-logo--color,
@@ -448,7 +457,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
 </style>
 
 <script>
-  import { fibonacciSphere, projectNode } from "../../scripts/cinema/globe.ts";
+  import { fibonacciSphere, projectNode, screenScale } from "../../scripts/cinema/globe.ts";
   import { reducedMotion } from "../../scripts/cinema/engine.ts";
 
   const globe = document.getElementById("globe");
@@ -457,6 +466,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
   if (globe && info) {
     const nodes = Array.from(globe.querySelectorAll<HTMLButtonElement>(".gn"));
     const points = fibonacciSphere(nodes.length);
+    const sizes = nodes.map((n) => parseFloat(n.style.getPropertyValue("--s")) || 46);
     const defaultInfo = info.dataset.default || "";
 
     let ay = 0.6;
@@ -477,7 +487,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
       nodes.forEach((node, i) => {
         const p = projectNode(points[i], ay, ax, R);
         const dim = filter !== "all" && node.dataset.cat !== filter ? 0.12 : 1;
-        node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) scale(${(p.scale * sizeFactor).toFixed(3)})`;
+        node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) scale(${screenScale(p.scale, sizeFactor, sizes[i]).toFixed(3)})`;
         node.style.zIndex = String(Math.round(p.depth * 100));
         node.style.opacity = (p.opacity * dim).toFixed(3);
         node.style.filter = p.blur > 0 ? `blur(${p.blur.toFixed(1)}px)` : "none";

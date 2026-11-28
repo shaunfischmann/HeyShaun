@@ -29,6 +29,13 @@ export function fibonacciSphere(n: number): Vec3[] {
   });
 }
 
+/**
+ * On-screen scale of a skill button of `size` px: its depth scale, shrunk with small globes
+ * (sizeFactor), but never below a 24px touch target.
+ */
+export const screenScale = (projected: number, sizeFactor: number, size: number): number =>
+  Math.max(projected * sizeFactor, 24 / size);
+
 /** Rotate p around Y by ay, then around X by ax, and project it onto a globe of radius R. */
 export function projectNode(p: Vec3, ay: number, ax: number, R: number): NodeProjection {
   const x1 = p.x * Math.cos(ay) + p.z * Math.sin(ay);

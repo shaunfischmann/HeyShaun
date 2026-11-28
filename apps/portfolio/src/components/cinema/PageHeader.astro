@@ -69,7 +69,7 @@ const { kicker, title, sub, backHref, backLabel } = Astro.props;
     align-items: center;
     justify-content: center;
     gap: 16px;
-    margin: 0 0 16px;
+    margin: 0 0 clamp(18px, 2vw, 28px);
     font: italic 500 clamp(20px, 2vw, 26px) / 1 var(--font-serif);
     color: var(--cine-violet);
   }
@@ -87,6 +87,8 @@ const { kicker, title, sub, backHref, backLabel } = Astro.props;
     margin: 0 auto;
     /* Sized so the longest single word ("ACKNOWLEDGMENTS", "CONFIDENTIALITÉ") fits from 360px up */
     font: 400 clamp(24px, 6.2vw, 104px) / 0.86 var(--font-hero);
+    /* Notable draws its capitals ~0.07em below a 0.86 line box: keep them inside the box */
+    padding-bottom: 0.08em;
     color: var(--cine-name);
     text-transform: uppercase;
     letter-spacing: 0;
@@ -96,7 +98,7 @@ const { kicker, title, sub, backHref, backLabel } = Astro.props;
 
   .sub {
     max-width: 56ch;
-    margin: 24px auto 0;
+    margin: clamp(36px, 4.4vw, 64px) auto 0;
     font-size: 17px;
     line-height: 1.6;
     color: var(--color-text-muted);

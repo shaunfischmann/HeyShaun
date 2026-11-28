@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fibonacciSphere, projectNode } from "./globe.ts";
+import { fibonacciSphere, projectNode, screenScale } from "./globe.ts";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≠ ${b}`);
 
@@ -31,4 +31,10 @@ test("back node is small, dim and blurred", () => {
 
 test("a quarter turn sends the +x node to the back", () => {
   near(projectNode({ x: 1, y: 0, z: 0 }, Math.PI / 2, 0, 100).depth, 0);
+});
+
+test("small globes keep every skill button at least 24px for touch", () => {
+  near(screenScale(0.58, 0.6, 46), 24 / 46); // rear node on a phone globe: 16px → 24px
+  near(screenScale(1.39, 1, 46), 1.39); // desktop sizes are untouched
+  near(screenScale(1, 0.6, 58), 0.6); // 34.8px already clears 24px
 });

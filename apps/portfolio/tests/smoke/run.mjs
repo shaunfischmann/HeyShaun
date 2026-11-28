@@ -72,9 +72,37 @@ async function main() {
 
   const ctx = {
     assert,
-    async open(path, { width = 1440, height = 900, theme = "dark", reducedMotion = "no-preference" } = {}) {
-      const context = await browser.newContext({ viewport: { width, height }, reducedMotion });
+    // touch: phone-like context (tap, no hover). fontDelay: hold every web font back by that many ms,
+    // so the fallback paints first (as on a slow network). block: URL globs that fail to load (e.g. a
+    // script that errors out, fonts blocked by a privacy setting). init: extra script run before the page's own.
+    async open(
+      path,
+      {
+        width = 1440,
+        height = 900,
+        theme = "dark",
+        reducedMotion = "no-preference",
+        touch = false,
+        fontDelay = 0,
+        block = [],
+        init,
+      } = {},
+    ) {
+      const context = await browser.newContext({
+        viewport: { width, height },
+        reducedMotion,
+        hasTouch: touch,
+        isMobile: touch,
+      });
       contexts.push(context);
+      if (fontDelay) {
+        await context.route("**/*.woff2", async (route) => {
+          await new Promise((r) => setTimeout(r, fontDelay));
+          await route.continue();
+        });
+      }
+      for (const glob of block) await context.route(glob, (route) => route.abort());
+      if (init) await context.addInitScript(init);
       await context.addInitScript((t) => {
         try {
           localStorage.setItem("theme", t);

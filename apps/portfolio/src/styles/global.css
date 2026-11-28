@@ -62,7 +62,7 @@
     /* Text */
     --color-text:          #f5ebe0;
     --color-text-muted:    #a3a8b8;
-    --color-text-faint:    #5c6275;
+    --color-text-faint:    #7d8396; /* 5.3:1 on the page background */
 
     /* Neumorphic (dark surface) */
     --neu-shadow-outset:
@@ -104,6 +104,8 @@
     --cine-bg: #07070c;
     --cine-name: #f2eadf;
     --cine-violet: #9384ff;
+    /* Solid violet that carries white text at 4.5:1+ (the active language pill) */
+    --cine-violet-ink: #5a49d6;
     --cine-cyan: #2ad8d2;
     --cine-pink: #e46bcc;
     --cine-card: rgba(17, 17, 26, 0.92);
@@ -118,7 +120,6 @@
     --cine-flare-soft: rgba(42, 216, 210, 0.45);
     --cine-dust: 210, 235, 255;
     --cine-star: 232, 230, 255;
-    --cine-letterbox: #000;
     --cine-vignette: rgba(0, 0, 0, 0.7);
     --cine-planet-a: #1c1a3a;
     --cine-planet-b: #07070c;
@@ -147,7 +148,7 @@
     /* Text */
     --color-text:          #2D3436;
     --color-text-muted:    #636E72;
-    --color-text-faint:    #9EA7AE;
+    --color-text-faint:    #646c72; /* 4.8:1 on the page background (--cine-bg) */
 
     /* Neumorphic (light surface) */
     --neu-shadow-outset:
@@ -189,7 +190,8 @@
     --cine-bg: #f3f2f7;
     --cine-name: #1f1e27;
     --cine-violet: #5a49d6;
-    --cine-cyan: #0a8f8b;
+    --cine-violet-ink: #5a49d6;
+    --cine-cyan: #077a76; /* 4.65:1 on the page background, 5.2:1 on cards: links and dates */
     --cine-pink: #b8379a;
     --cine-card: rgba(255, 255, 255, 0.94);
     --cine-surface: rgba(255, 255, 255, 0.7);
@@ -203,7 +205,6 @@
     --cine-flare-soft: rgba(130, 110, 255, 0.22);
     --cine-dust: 90, 73, 214;
     --cine-star: 40, 36, 80;
-    --cine-letterbox: transparent;
     --cine-vignette: transparent;
     --cine-planet-a: #e6e2fb;
     --cine-planet-b: #f3f2f7;

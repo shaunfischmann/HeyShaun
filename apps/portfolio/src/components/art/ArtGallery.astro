@@ -129,6 +129,11 @@ const allArtworks = await getArtworks();
     vertical-align: middle;
   }
 
+  /* Instagram's pink is 3.9:1 on the light page: a deeper shade of it for AA */
+  :global([data-theme="light"] .insta-link) {
+    color: #b8215a;
+  }
+
   :global(.insta-link:hover) {
     background: linear-gradient(135deg, rgba(225, 48, 108, 0.25), rgba(253, 29, 29, 0.25));
     border-color: rgba(225, 48, 108, 0.6);
