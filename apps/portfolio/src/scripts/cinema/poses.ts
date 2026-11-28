@@ -7,8 +7,6 @@ export interface ChapterPose {
   rotX: number;
   blur: number;
   opacity: number;
-  /** em */
-  letterSpacing: number;
 }
 
 /** Chapter titles fly in from depth, then keep coming toward the camera as they leave. */
@@ -20,7 +18,6 @@ export function chapterPose(top: number, vh: number): ChapterPose {
     rotX: (1 - t) * 30 - out * 8,
     blur: (1 - t) * 10 + out * 4,
     opacity: Math.min(1, 0.08 + t) * (1 - out * 0.85),
-    letterSpacing: (1 - t) * 0.22,
   };
 }
 

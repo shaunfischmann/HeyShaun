@@ -123,8 +123,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
         </a>
       </div>
     </div>
-
-    <div class="hero-fade" id="hero-fade" aria-hidden="true"></div>
     <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
     <div class="hero-lb hero-lb--top" aria-hidden="true"></div>
     <div class="hero-lb hero-lb--bot" aria-hidden="true"></div>
@@ -162,15 +160,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
 
   .hero-lb--bot {
     bottom: 0;
-  }
-
-  .hero-fade {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    background: var(--cine-bg);
-    opacity: 0;
-    pointer-events: none;
   }
 
   /* ── 3D scene ── */
@@ -416,7 +405,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
 
 <script>
   import { onFrame, onMeasure, docTop, reducedMotion } from "../../scripts/cinema/engine.ts";
-  import { heroLayout } from "../../scripts/cinema/hero-layout.ts";
+  import { heroLayout, maxNameHeight } from "../../scripts/cinema/hero-layout.ts";
   import { heroCamera, heroProgress } from "../../scripts/cinema/hero-camera.ts";
   import { fitFontSize, heroNameWidth } from "../../scripts/cinema/math.ts";
 
@@ -425,7 +414,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   const pin = $("hero-pin");
   const rig = $("hero-rig");
   const billing = $("hero-billing");
-  const fade = $("hero-fade");
+  const scene = pin.querySelector(".scene") as HTMLElement;
   const front = $("hero-ly-front");
   const back = $("hero-ly-back");
   const dustLayer = $("hero-ly-dust");
@@ -470,18 +459,30 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
   function layout() {
     const fw = pin.clientWidth;
     const fh = pin.clientHeight;
-    const nameWidth = heroNameWidth(fw);
+    lbMax = isDark() && !reducedMotion ? Math.round(fh * 0.055) : 0;
+    const billingH = billing.offsetHeight;
+
+    // Fit both lines to the full width, then narrow them if that makes the name too tall for the
+    // window (short laptop screens), so the portrait and the billing block never overlap it.
+    let nameWidth = heroNameWidth(fw);
     fit(s1, nameWidth);
     fit(s2, nameWidth);
+    const nameH = s1.offsetHeight + s2.offsetHeight * 1.06;
+    const budget = maxNameHeight(fh, billingH, lbMax);
+    if (nameH > budget) {
+      nameWidth *= budget / nameH;
+      fit(s1, nameWidth);
+      fit(s2, nameWidth);
+    }
 
-    lbMax = isDark() && !reducedMotion ? Math.round(fh * 0.055) : 0;
     const l = heroLayout({
       fw,
       fh,
       h1: s1.offsetHeight,
       h2: s2.offsetHeight,
-      billingH: billing.offsetHeight,
+      billingH,
       lbH: lbMax,
+      nameWidth,
     });
 
     w1.style.left = px(l.x0);
@@ -515,7 +516,8 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     dustLayer.style.opacity = c.dustOpacity.toFixed(3);
     billing.style.opacity = c.billingOpacity.toFixed(3);
     billing.style.transform = `translateY(${c.billingY.toFixed(1)}px)`;
-    fade.style.opacity = c.fade.toFixed(3);
+    // Fade the scene itself (not a panel over it) so the starfield behind stays continuous
+    scene.style.opacity = (1 - c.fade).toFixed(3);
     pin.style.setProperty("--lb", px(c.letterbox));
   }
 

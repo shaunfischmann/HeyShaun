@@ -1,0 +1,115 @@
+---
+// Content cards for the secondary pages: an icon badge, a title and translated HTML content,
+// in the homepage's card style. `wide` spans both columns.
+export interface DocSection {
+  icon: any;
+  title: string;
+  html: string;
+  wide?: boolean;
+}
+
+export interface Props {
+  sections: DocSection[];
+}
+
+const { sections } = Astro.props;
+---
+
+<div class="doc-grid">
+  {
+    sections.map(({ icon: Icon, title, html, wide }) => (
+      <article class:list={["doc-card", { wide }]} data-rise>
+        <header class="doc-head">
+          <span class="badge" aria-hidden="true">
+            <Icon size={20} stroke-width={1.8} />
+          </span>
+          <h2>{title}</h2>
+        </header>
+        <div class="doc-body" set:html={html} />
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: calc(1080px + 2 * clamp(16px, 4vw, 40px));
+    margin-inline: auto;
+    padding: 0 max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px)) clamp(40px, 6vw, 80px);
+  }
+
+  .doc-card {
+    min-width: 0;
+    padding: clamp(22px, 2.6vw, 32px);
+    border-radius: 22px;
+    background: var(--cine-card);
+    border: 1px solid var(--cine-line-2);
+    box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.6);
+  }
+
+  .doc-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  .doc-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--cine-surface-2);
+    border: 1px solid var(--cine-line);
+    color: var(--cine-cyan);
+  }
+
+  .doc-head h2 {
+    margin: 0;
+    font: 600 clamp(18px, 1.7vw, 22px) / 1.25 var(--font-body);
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+
+  .doc-body {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .doc-body :global(strong) {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .doc-body :global(em) {
+    font: italic 500 1.05em / 1.6 var(--font-serif);
+  }
+
+  .doc-body :global(a) {
+    color: var(--cine-cyan);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--cine-cyan) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .doc-body :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  @media (max-width: 48em) {
+    .doc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

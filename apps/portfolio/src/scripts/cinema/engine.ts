@@ -65,7 +65,6 @@ function frame(): void {
       s.transform = `perspective(900px) translateZ(${p.z.toFixed(1)}px) rotateX(${p.rotX.toFixed(2)}deg)`;
       s.filter = p.blur > 0.01 ? `blur(${p.blur.toFixed(2)}px)` : "none";
       s.opacity = p.opacity.toFixed(3);
-      s.setProperty("--ls", `${p.letterSpacing.toFixed(3)}em`);
     }
     for (const r of rises) {
       const p = risePose(r.top - sy, vh);

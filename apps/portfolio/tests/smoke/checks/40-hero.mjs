@@ -3,9 +3,11 @@ export default [
   {
     name: "hero: both name lines fitted to the same width after fonts load",
     run: async ({ open, assert }) => {
-      for (const vp of [
-        { width: 1440, height: 900 },
-        { width: 390, height: 844 },
+      // Full width wherever the window is tall enough; shorter windows narrow the name (height budget)
+      for (const [vp, fullWidth] of [
+        [{ width: 1920, height: 1080 }, true],
+        [{ width: 390, height: 844 }, true],
+        [{ width: 1440, height: 900 }, false],
       ]) {
         const { page } = await open("/en/", vp);
         const [a, b, target] = await page.evaluate(() => {
@@ -16,7 +18,9 @@ export default [
             Math.min(1160, innerWidth - 2 * g),
           ];
         });
-        assert.ok(Math.abs(a - target) <= 2 && Math.abs(b - target) <= 2, `${vp.width}: ${a}, ${b} vs ${target}`);
+        const where = `${vp.width}×${vp.height}: ${a}, ${b} vs ${target}`;
+        assert.ok(Math.abs(a - b) <= 2, where);
+        assert.ok(fullWidth ? Math.abs(a - target) <= 2 : a <= target + 2, where);
       }
     },
   },

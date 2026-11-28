@@ -47,13 +47,12 @@ const { kicker, title, outline, headingId } = Astro.props;
   }
 
   .ch-title {
-    --ls: 0em;
     margin: 0;
     /* 44px floor: "PARCOURS" (FR) must fit a 360px phone's 328px column */
     font: 400 clamp(44px, 10.5vw, 160px) / 0.82 var(--font-hero);
     color: var(--cine-name);
     text-transform: uppercase;
-    letter-spacing: var(--ls);
+    letter-spacing: 0;
     text-wrap: balance;
     transform-origin: 50% 60%;
     will-change: transform, filter, opacity;

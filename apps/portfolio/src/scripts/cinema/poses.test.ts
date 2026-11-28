@@ -10,7 +10,7 @@ test("chapter waits deep and blurred below the fold", () => {
   near(p.rotX, 30);
   near(p.blur, 10);
   near(p.opacity, 0.08);
-  near(p.letterSpacing, 0.22);
+  assert.equal("letterSpacing" in p, false); // spreading letters made titles wrap mid-flight
 });
 
 test("chapter is at rest once its top reaches 38% of the viewport", () => {
@@ -19,7 +19,6 @@ test("chapter is at rest once its top reaches 38% of the viewport", () => {
   near(p.rotX, 0);
   near(p.blur, 0);
   near(p.opacity, 1);
-  near(p.letterSpacing, 0);
 });
 
 test("chapter keeps flying toward the camera as it leaves", () => {

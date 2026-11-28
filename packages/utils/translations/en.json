@@ -85,8 +85,7 @@
     "filter_all": "All",
     "stat_years": "Years at Apimo",
     "stat_api": "API integrations built",
-    "stat_partners": "Partners mapped",
-    "stat_languages": "Languages spoken"
+    "stat_partners": "Partners mapped"
   },
   "timeline": {
     "event_born_title": "And there I was...",

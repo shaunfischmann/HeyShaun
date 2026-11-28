@@ -19,31 +19,20 @@ const t = getTranslations(lang);
 >
   <Nav lang={lang} isHomepage={false} currentPath="/" />
 
-  <main id="main-content" class="not-found-container">
-    <div class="container">
-      <div class="not-found-card glass-card">
-        <div class="glitch-wrapper">
-          <h1 class="glitch-code gradient-text" data-text="404">404</h1>
-        </div>
-
-        <h2 class="error-heading" id="404-heading">{t.not_found?.heading || "Lost in Cyberspace"}</h2>
-        <p class="error-sub" id="404-sub">
-          {
-            t.not_found?.sub ||
-              "The page you are looking for doesn't exist, was removed, or is temporarily unavailable."
-          }
-        </p>
-
-        <div class="cta-group">
-          <a href="/en/" id="404-home-btn" class="btn btn--primary">
-            <Home size={18} stroke-width={2} />
-            <span id="404-home-text">{t.not_found?.cta_home || "Return to Homepage"}</span>
-          </a>
-          <a href="/en/shaun-ai-gallery/" id="404-gallery-btn" class="btn btn--ghost">
-            <Palette size={18} stroke-width={2} />
-            <span id="404-gallery-text">{t.not_found?.cta_gallery || "Explore AI Gallery"}</span>
-          </a>
-        </div>
+  <main id="main-content" class="nf">
+    <div class="nf-inner">
+      <h1 class="nf-code" data-chapter>404</h1>
+      <h2 class="nf-heading" id="404-heading">{t.not_found.heading}</h2>
+      <p class="nf-sub" id="404-sub">{t.not_found.sub}</p>
+      <div class="nf-cta">
+        <a href="/en/" id="404-home-btn" class="btn btn--primary">
+          <Home size={18} stroke-width={2} />
+          <span id="404-home-text">{t.not_found.cta_home}</span>
+        </a>
+        <a href="/en/shaun-ai-gallery/" id="404-gallery-btn" class="btn btn--ghost">
+          <Palette size={18} stroke-width={2} />
+          <span id="404-gallery-text">{t.not_found.cta_gallery}</span>
+        </a>
       </div>
     </div>
   </main>
@@ -79,154 +68,51 @@ const t = getTranslations(lang);
 </script>
 
 <style>
-  .not-found-container {
-    padding-top: clamp(7rem, 14vw, 10rem);
-    padding-bottom: 5rem;
-    min-height: 75vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .not-found-card {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
-    border-radius: var(--radius-xl);
+  .nf {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: calc(env(safe-area-inset-top, 0px) + 120px) max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px))
+      clamp(60px, 8vw, 100px);
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    position: relative;
-    overflow: hidden;
   }
 
-  .glitch-wrapper {
-    position: relative;
-    display: inline-block;
-    margin-bottom: 0.25rem;
+  /* Wide enough for "404" at its 340px cap (~800px), or the line overflows to the right off centre */
+  .nf-inner {
+    width: min(100%, 860px);
   }
 
-  .glitch-code {
-    position: relative;
-    font-family: var(--font-heading);
-    font-size: clamp(5.5rem, 16vw, 9.5rem);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.04em;
+  /* The error code as a title card: outlined Notable glowing like the chapter accents */
+  .nf-code {
     margin: 0;
-    display: inline-block;
-    user-select: none;
+    /* line-height 1: Notable's glyphs overflow a tighter line box and would sit on the heading */
+    font: 400 clamp(120px, 28vw, 340px) / 1 var(--font-hero);
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.012em) var(--cine-violet);
+    text-shadow: 0 0 80px var(--cine-glow-v);
+    letter-spacing: 0;
   }
 
-  .glitch-code::before,
-  .glitch-code::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: inherit;
-    background-clip: text;
-    opacity: 0.8;
-    pointer-events: none;
-  }
-
-  .glitch-code::before {
-    left: 3px;
-    text-shadow: -2px 0 var(--color-secondary);
-    animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
-  }
-
-  .glitch-code::after {
-    left: -3px;
-    text-shadow: -2px 0 var(--color-primary);
-    animation: glitch-anim-2 3.2s infinite linear alternate-reverse;
-  }
-
-  @keyframes glitch-anim-1 {
-    0% {
-      clip-path: inset(15% 0 65% 0);
-    }
-    15% {
-      clip-path: inset(55% 0 10% 0);
-    }
-    30% {
-      clip-path: inset(35% 0 45% 0);
-    }
-    45% {
-      clip-path: inset(80% 0 5% 0);
-    }
-    60% {
-      clip-path: inset(10% 0 70% 0);
-    }
-    75% {
-      clip-path: inset(40% 0 30% 0);
-    }
-    90% {
-      clip-path: inset(65% 0 15% 0);
-    }
-    100% {
-      clip-path: inset(25% 0 50% 0);
-    }
-  }
-
-  @keyframes glitch-anim-2 {
-    0% {
-      clip-path: inset(70% 0 10% 0);
-    }
-    15% {
-      clip-path: inset(20% 0 60% 0);
-    }
-    30% {
-      clip-path: inset(45% 0 35% 0);
-    }
-    45% {
-      clip-path: inset(10% 0 75% 0);
-    }
-    60% {
-      clip-path: inset(60% 0 20% 0);
-    }
-    75% {
-      clip-path: inset(30% 0 50% 0);
-    }
-    90% {
-      clip-path: inset(5% 0 85% 0);
-    }
-    100% {
-      clip-path: inset(50% 0 25% 0);
-    }
-  }
-
-  .error-heading {
-    font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-    font-weight: 700;
+  .nf-heading {
+    margin: 28px 0 0;
+    font: italic 500 clamp(28px, 3.4vw, 44px) / 1.1 var(--font-serif);
+    letter-spacing: 0;
     color: var(--color-text);
   }
 
-  .error-sub {
-    font-family: var(--font-heading);
-    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
-    color: var(--color-text-muted);
-    max-width: 500px;
+  .nf-sub {
+    max-width: 48ch;
+    margin: 16px auto 0;
+    font-size: 17px;
     line-height: 1.6;
+    color: var(--color-text-muted);
   }
 
-  .cta-group {
+  .nf-cta {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 1rem;
-    margin-top: 1rem;
-    width: 100%;
-
-    @media (--sm) {
-      flex-direction: row;
-      flex-wrap: wrap;
-    }
+    gap: 10px;
+    margin-top: 32px;
   }
 </style>

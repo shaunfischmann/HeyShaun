@@ -25,3 +25,15 @@ test("phone 390×844: the portrait grows and sits above the name", () => {
   near(l.Y0, 318.81);
   near(l.portTop, 70.93);
 });
+
+test("name height budget: 60% of the space between the nav and the billing block", async () => {
+  const { maxNameHeight } = await import("./hero-layout.ts");
+  near(maxNameHeight(757, 190, 42), 241.8); // 1512×757 laptop window
+  near(maxNameHeight(900, 150, 50), 346.8); // 1440×900: the full-width name (≈298px) already fits
+});
+
+test("a narrower name is centred", () => {
+  const l = heroLayout({ fw: 1512, fh: 757, h1: 152, h2: 87, billingH: 190, lbH: 42, nameWidth: 770 });
+  near(l.W, 770);
+  near(l.x0, 371);
+});
