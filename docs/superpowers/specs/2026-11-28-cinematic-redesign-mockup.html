@@ -1,0 +1,1013 @@
+<title>HeyShaun Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=Notable&family=Oleo+Script&display=swap">
+<style>
+/* Layout: the site as a short film. Opening titles (3D hero, camera push on scroll) →
+   Chapter I "Who I am" (3D skill globe) → Chapter II "The journey" (pinned sideways dolly)
+   → Chapter III "Shaun.AI" (Drift) → finale on a planet horizon with end credits.
+   One depth language everywhere: far = small, dim, blurred, slow; near = big, sharp, fast. */
+:root {
+  --bg: #07070c;
+  --bg-raise: #111119;
+  --card-bg: rgba(17, 17, 26, 0.92);
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --line: rgba(190, 190, 255, 0.10);
+  --line-2: rgba(190, 190, 255, 0.20);
+  --fg: #f1ede6;
+  --fg-2: #aaa8b8;
+  --fg-3: #75738a;
+  --name: #f2eadf;
+  --hey: #2ad8d2;
+  --violet: #9384ff;
+  --cyan: #2ad8d2;
+  --pink: #e46bcc;
+  --glow-v: rgba(108, 92, 231, 0.34);
+  --glow-c: rgba(0, 206, 201, 0.18);
+  --glow-p: rgba(226, 99, 201, 0.18);
+  --flare: rgba(120, 245, 240, 0.95);
+  --flare-soft: rgba(42, 216, 210, 0.45);
+  --dust: 210, 235, 255;
+  --star: 232, 230, 255;
+  --letterbox: #000;
+  --vignette: rgba(0, 0, 0, 0.7);
+  --grid-dot: transparent;
+  --is-dark: 1;
+  --show-dark: block;
+  --show-light: none;
+  --planet-a: #1c1a3a;
+  --planet-b: #07070c;
+  --rim: rgba(110, 236, 230, 0.85);
+  --shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.85);
+  --btn-bg: #f2eadf;
+  --btn-fg: #111018;
+  --bar-bg: rgba(7, 7, 12, 0.6);
+  --year-stroke: rgba(190, 190, 255, 0.18);
+
+  --f-display: "Notable", "Arial Black", Impact, sans-serif;
+  --f-script: "Oleo Script", "Brush Script MT", cursive;
+  --f-serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter: clamp(16px, 4vw, 40px);
+  --max: 1240px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f2f7; --bg-raise: #ffffff; --card-bg: rgba(255, 255, 255, 0.94); --surface: rgba(255, 255, 255, 0.7); --surface-2: rgba(255, 255, 255, 0.95);
+    --line: rgba(40, 36, 80, 0.10); --line-2: rgba(40, 36, 80, 0.18);
+    --fg: #15141c; --fg-2: #4d4c63; --fg-3: #8a889e; --name: #1f1e27; --hey: #5a49d6;
+    --violet: #5a49d6; --cyan: #0a8f8b; --pink: #b8379a;
+    --glow-v: rgba(108, 92, 231, 0.16); --glow-c: rgba(0, 206, 201, 0.14); --glow-p: rgba(255, 140, 200, 0.18);
+    --flare: rgba(130, 110, 255, 0.55); --flare-soft: rgba(130, 110, 255, 0.22); --dust: 90, 73, 214; --star: 40, 36, 80;
+    --letterbox: transparent; --vignette: transparent; --grid-dot: rgba(40, 36, 80, 0.12);
+    --is-dark: 0; --show-dark: none; --show-light: block;
+    --planet-a: #e6e2fb; --planet-b: #f3f2f7; --rim: rgba(108, 92, 231, 0.55);
+    --shadow: 0 40px 70px -34px rgba(40, 30, 90, 0.35); --btn-bg: #15141c; --btn-fg: #f3f2f7;
+    --bar-bg: rgba(243, 242, 247, 0.72); --year-stroke: rgba(40, 36, 80, 0.12);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f2f7; --bg-raise: #ffffff; --card-bg: rgba(255, 255, 255, 0.94); --surface: rgba(255, 255, 255, 0.7); --surface-2: rgba(255, 255, 255, 0.95);
+  --line: rgba(40, 36, 80, 0.10); --line-2: rgba(40, 36, 80, 0.18);
+  --fg: #15141c; --fg-2: #4d4c63; --fg-3: #8a889e; --name: #1f1e27; --hey: #5a49d6;
+  --violet: #5a49d6; --cyan: #0a8f8b; --pink: #b8379a;
+  --glow-v: rgba(108, 92, 231, 0.16); --glow-c: rgba(0, 206, 201, 0.14); --glow-p: rgba(255, 140, 200, 0.18);
+  --flare: rgba(130, 110, 255, 0.55); --flare-soft: rgba(130, 110, 255, 0.22); --dust: 90, 73, 214; --star: 40, 36, 80;
+  --letterbox: transparent; --vignette: transparent; --grid-dot: rgba(40, 36, 80, 0.12);
+  --is-dark: 0; --show-dark: none; --show-light: block;
+  --planet-a: #e6e2fb; --planet-b: #f3f2f7; --rim: rgba(108, 92, 231, 0.55);
+  --shadow: 0 40px 70px -34px rgba(40, 30, 90, 0.35); --btn-bg: #15141c; --btn-fg: #f3f2f7;
+  --bar-bg: rgba(243, 242, 247, 0.72); --year-stroke: rgba(40, 36, 80, 0.12);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.5px);
+  background-size: 22px 22px; background-attachment: fixed;
+  color: var(--fg); font: 400 16px/1.6 var(--f-body); overflow-x: clip; -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap {
+  width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.label { font: 500 11px/1.5 var(--f-body); letter-spacing: 0.3em; text-transform: uppercase; color: var(--fg-3); }
+
+/* ── Ambient: stars, nebula, vignette, grain ── */
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.neb { position: absolute; border-radius: 50%; }
+.neb.n1 { width: 52vmax; height: 52vmax; left: -18vmax; top: 34vh; background: radial-gradient(closest-side, var(--glow-v), transparent); }
+.neb.n2 { width: 40vmax; height: 40vmax; right: -14vmax; top: -10vh; background: radial-gradient(closest-side, var(--glow-c), transparent); }
+.neb.n3 { width: 34vmax; height: 34vmax; right: 4vw; bottom: -18vh; background: radial-gradient(closest-side, var(--glow-p), transparent); }
+.vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 50%, var(--vignette) 100%); }
+.grain {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+main, .topbar { position: relative; z-index: 1; }
+
+/* ── Buttons & chips ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px;
+  font: 600 14px/1 var(--f-body); letter-spacing: 0.02em; text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.3s;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn-primary { background: var(--btn-bg); color: var(--btn-fg); box-shadow: 0 14px 36px -14px var(--glow-v); }
+.btn-ghost { background: var(--surface); color: var(--fg); border-color: var(--line-2); backdrop-filter: blur(8px); }
+.btn-ghost:hover { border-color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip {
+  height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface);
+  font: 500 12px/1 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); cursor: pointer; transition: all 0.2s;
+}
+.chip:hover { color: var(--fg); border-color: var(--fg-3); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tag { display: inline-flex; height: 24px; align-items: center; padding: 0 9px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); font: 500 11.5px/1 var(--f-body); color: var(--fg-2); }
+.icon-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--fg); cursor: pointer; transition: border-color 0.2s, transform 0.2s;
+}
+.icon-btn:hover { border-color: var(--violet); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ── Top bar: invisible over the opening titles, glass once you scroll ── */
+.topbar { position: fixed; z-index: 50; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); pointer-events: none; }
+.bar {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 8px 0 14px; border-radius: 999px;
+  border: 1px solid transparent; transition: background-color 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+}
+.topbar.is-scrolled .bar { background: var(--bar-bg); border-color: var(--line); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+.brand img { height: 30px; width: auto; }
+.links { display: flex; gap: 2px; margin: 0 auto; padding: 0; list-style: none; }
+.links a {
+  display: flex; align-items: baseline; gap: 7px; padding: 9px 14px; border-radius: 999px; text-decoration: none;
+  font: 500 12px/1 var(--f-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-2); transition: color 0.2s, background-color 0.2s;
+}
+.links a i { font: italic 600 16px/1 var(--f-serif); letter-spacing: 0; text-transform: none; color: var(--violet); }
+.links a:hover, .links a.is-active { color: var(--fg); background: var(--surface-2); }
+.controls { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.links + .controls { margin-left: 0; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { border: 0; background: none; height: 32px; min-width: 38px; padding: 0 10px; border-radius: 999px; font: 600 11px/1 var(--f-body); letter-spacing: 0.08em; color: var(--fg-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+.i-sun { display: var(--show-dark); }
+.i-moon { display: var(--show-light); }
+
+/* ── Opening titles (hero) ── */
+.hero { position: relative; height: 175svh; }
+.hero-pin { --lb: 0px; position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
+.letterbox { position: absolute; z-index: 6; left: 0; right: 0; height: var(--lb); background: var(--letterbox); pointer-events: none; }
+.lb-top { top: 0; } .lb-bot { bottom: 0; }
+.hero-fade { position: absolute; inset: 0; z-index: 4; background: var(--bg); opacity: 0; pointer-events: none; }
+.scene { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 45%; }
+.rig, .layer { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 45%; }
+.rig { will-change: transform; }
+.layer { pointer-events: none; }
+.w { position: absolute; left: 0; top: 0; font-family: var(--f-display); text-transform: uppercase; line-height: 0.8; color: var(--name); }
+.w span { display: block; width: max-content; white-space: nowrap; font-size: 18vw; }
+.hey {
+  position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap;
+  font: 400 clamp(24px, 3.4vw, 50px)/1 var(--f-script); color: var(--hey); transform: rotate(-6deg); transform-origin: left bottom;
+  text-shadow: 0 0 28px var(--glow-c); text-transform: none;
+}
+.port { position: absolute; left: 50%; top: 10%; width: 60vh; height: 60vh; }
+.port img { width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+.port .p-dark { display: var(--show-dark); }
+.port .p-light { display: var(--show-light); }
+.halo { position: absolute; border-radius: 50%; background: radial-gradient(closest-side at 40% 55%, var(--glow-p), transparent), radial-gradient(closest-side at 62% 42%, var(--glow-c), transparent), radial-gradient(closest-side, var(--glow-v), transparent); }
+.flare { position: absolute; left: -30%; right: -30%; height: 2px; background: linear-gradient(90deg, transparent 8%, var(--flare-soft) 30%, var(--flare) 50%, var(--flare-soft) 70%, transparent 92%); box-shadow: 0 0 22px 3px var(--flare-soft); }
+.flare::before { content: ""; position: absolute; left: 50%; top: 50%; width: 46vmin; height: 46vmin; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, var(--flare-soft), transparent 70%); }
+.flare::after { content: ""; position: absolute; left: 22%; right: 22%; top: 14px; height: 1px; background: linear-gradient(90deg, transparent, var(--flare-soft), transparent); }
+#dust { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; }
+.billing { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(var(--lb) + 26px); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; will-change: transform, opacity; }
+.tagline { margin: 0; font: italic 500 clamp(22px, 2.3vw, 32px)/1.15 var(--f-serif); }
+.tagline b { font: 400 0.82em/1 var(--f-script); color: var(--violet); padding-inline: 0.12em; }
+.billing .sub { max-width: 62ch; margin: 0; color: var(--fg-2); font-size: 15px; line-height: 1.55; }
+.billing .sub strong { color: var(--fg); font-weight: 600; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.cue { position: absolute; z-index: 5; right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: calc(var(--lb) + 30px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cue .label { writing-mode: vertical-rl; letter-spacing: 0.4em; }
+.cue i { width: 1px; height: 56px; background: linear-gradient(var(--fg-3), transparent); animation: cue 2.4s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ── Chapter title cards ── */
+.chapter { text-align: center; padding-block: clamp(80px, 11vw, 160px) clamp(44px, 5vw, 72px); overflow-x: clip; }
+.fin-inner { overflow-x: clip; }
+.ch-kicker { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 16px; font: italic 500 clamp(20px, 2vw, 26px)/1 var(--f-serif); color: var(--violet); }
+.ch-kicker::before, .ch-kicker::after { content: ""; width: 52px; height: 1px; background: currentColor; opacity: 0.5; }
+.ch-title {
+  --ls: 0em; margin: 0; font: 400 clamp(52px, 10.5vw, 160px)/0.82 var(--f-display); color: var(--name); text-transform: uppercase;
+  letter-spacing: var(--ls); will-change: transform, filter, opacity; transform-origin: 50% 60%;
+}
+.ch-title .o { color: transparent; -webkit-text-stroke: max(1.5px, 0.012em) var(--violet); }
+.ch-lede { margin: 24px auto 0; max-width: 52ch; color: var(--fg-2); font-size: 17px; }
+
+/* ── Chapter I: who I am ── */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.about-copy { min-width: 0; }
+.bio-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; font: 600 clamp(22px, 2.2vw, 28px)/1.2 var(--f-body); letter-spacing: -0.015em; }
+.bio-head img { height: 30px; width: auto; }
+.bio-head .logo-dark { display: var(--show-dark); }
+.bio-head .logo-light { display: var(--show-light); }
+.about-copy p.bio { color: var(--fg-2); margin: 0 0 16px; max-width: 60ch; font-size: 16.5px; line-height: 1.7; }
+.about-copy p.bio strong { color: var(--fg); font-weight: 600; }
+.globe-col { min-width: 0; }
+.globe { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin-inline: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.globe.is-dragging { cursor: grabbing; }
+.globe::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(closest-side, var(--glow-v), transparent 75%), radial-gradient(closest-side at 65% 38%, var(--glow-c), transparent); pointer-events: none; }
+.ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px solid var(--line); pointer-events: none; }
+.ring.r1 { width: 96%; height: 30%; transform: translate(-50%, -50%) rotate(-14deg); }
+.ring.r2 { width: 78%; height: 78%; transform: translate(-50%, -50%); border-style: dashed; opacity: 0.6; }
+.gn {
+  position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg-raise); color: var(--fg); cursor: pointer;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06); will-change: transform, opacity, filter; transition: color 0.2s, border-color 0.2s;
+}
+.gn svg { width: 46%; height: 46%; }
+.gn:hover, .gn:focus-visible { color: var(--brand, var(--fg)); border-color: var(--brand, var(--fg)); }
+.globe-ui { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 4px; }
+.globe-info { margin: 0; min-height: 26px; text-align: center; font-size: 14px; color: var(--fg-2); }
+.globe-info b { color: var(--fg); font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: clamp(90px, 11vw, 150px); text-align: center; }
+.stat { will-change: transform; }
+.stat-n { display: block; font: 400 clamp(54px, 8.5vw, 132px)/0.85 var(--f-display); color: var(--name); }
+.stat:nth-child(even) .stat-n { color: transparent; -webkit-text-stroke: max(1.5px, 0.012em) var(--violet); }
+.stat .label { display: block; margin-top: 16px; }
+
+.roll { display: grid; gap: 16px; margin: 0 auto; max-width: 820px; }
+.roll div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: baseline; }
+.roll dt { text-align: right; }
+.roll dd { margin: 0; text-align: left; font: italic 500 clamp(19px, 1.8vw, 23px)/1.3 var(--f-serif); }
+
+/* ── Chapter II: the journey (pinned sideways dolly) ── */
+.hz { position: relative; }
+.hz-pin { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; perspective: 1400px; }
+.hz-years { position: absolute; left: 0; right: 0; top: 47%; height: 0; will-change: transform; }
+.hz-year {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  font: 400 clamp(170px, 38vh, 420px)/0.8 var(--f-display); color: transparent; -webkit-text-stroke: 1.5px var(--year-stroke);
+  transition: opacity 0.35s, filter 0.35s;
+}
+.hz-year.is-swap { opacity: 0; filter: blur(12px); }
+.hz-rail { position: absolute; left: 0; right: 0; top: 50%; height: 1px; opacity: 0.55; background: linear-gradient(90deg, transparent, var(--cyan) 15%, var(--violet) 50%, var(--pink) 85%, transparent); }
+.hz-ticks { position: absolute; left: 0; right: 0; top: calc(50% - 6px); height: 13px; background-image: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 44px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.hz-track {
+  --cw: clamp(272px, 30vw, 420px);
+  position: absolute; left: 0; top: 50%; display: flex; align-items: center; gap: clamp(36px, 6vw, 110px); margin: 0;
+  padding: 0 calc(50vw - var(--cw) / 2); list-style: none; transform-style: preserve-3d; will-change: transform; transform: translateY(-50%);
+}
+.card { flex: none; width: var(--cw); border-radius: 22px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--line-2); box-shadow: var(--shadow); will-change: transform, opacity, filter; }
+.card-img { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; }
+.card-img img { width: 100%; height: 100%; object-fit: cover; }
+.card-body { padding: 22px 24px 24px; }
+.card-date { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 10px; font: italic 500 20px/1 var(--f-serif); color: var(--cyan); }
+.card-date .label { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-size: 10px; }
+.card-date .label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 10px var(--dot); }
+.card[data-cat="work"] { --dot: var(--violet); }
+.card[data-cat="life"] { --dot: var(--pink); }
+.card h3 { margin: 0 0 8px; font: 600 clamp(18px, 1.6vw, 21px)/1.25 var(--f-body); letter-spacing: -0.015em; }
+.card p { margin: 0; color: var(--fg-2); font-size: 14.5px; line-height: 1.6; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ev-link { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; font: 600 11.5px/1 var(--f-body); color: var(--cyan); text-decoration: none; border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent); }
+.ev-link:hover { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+.card.title-card { background: none; border: 0; box-shadow: none; text-align: center; overflow: visible; }
+.title-card .tc-date { margin: 0 0 14px; }
+.title-card .tc-title { margin: 0; font: italic 500 clamp(40px, 4.4vw, 64px)/1 var(--f-serif); }
+.title-card p { margin-top: 16px; }
+.hz-hud { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); display: flex; align-items: center; gap: 18px; }
+.hz-now { min-width: 4.4em; font: italic 500 28px/1 var(--f-serif); font-variant-numeric: tabular-nums; }
+.hz-bar { position: relative; flex: 1; height: 1px; background: var(--line-2); }
+.hz-bar i { position: absolute; left: 0; top: -1px; height: 3px; width: 0; border-radius: 2px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); }
+
+/* ── Chapter III: Shaun.AI (Drift) ── */
+.ai { overflow: clip; }
+.ai-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.insta svg { color: #e1306c; }
+.drift { position: relative; height: clamp(400px, 46vw, 640px); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.d-lane { position: absolute; left: -30%; right: -30%; will-change: transform; }
+.d-lane.back { top: 2%; z-index: 1; }
+.d-lane.mid { top: 19%; z-index: 2; }
+.d-lane.front { bottom: 3%; z-index: 3; }
+.d-row { display: flex; gap: var(--g); width: max-content; animation: drift var(--t) linear infinite; }
+.back .d-row { --h: clamp(90px, 9vw, 135px); --g: 12px; --t: 210s; opacity: 0.45; filter: blur(2.4px) saturate(0.7); }
+.mid .d-row { --h: clamp(140px, 14vw, 205px); --g: 16px; --t: 135s; opacity: 0.8; filter: blur(0.7px); }
+.front .d-row { --h: clamp(200px, 22vw, 310px); --g: 24px; --t: 90s; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.d-card {
+  position: relative; flex: none; height: var(--h); aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer;
+  background: var(--bg-raise); box-shadow: 0 26px 44px -24px rgba(0, 0, 0, 0.75);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.d-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.front .d-card:hover, .front .d-card:focus-visible { --sc: 1.07; z-index: 2; box-shadow: 0 40px 60px -26px rgba(0, 0, 0, 0.85), 0 0 50px -12px var(--glow-v); transition-duration: 0.12s; }
+.d-card .glare {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, 0.8), transparent 45%), linear-gradient(115deg, transparent 25%, rgba(0, 206, 201, 0.5) 45%, rgba(226, 99, 201, 0.5) 58%, transparent 75%);
+}
+.front .d-card:hover .glare { opacity: 0.9; }
+.drift-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+
+dialog.lb { border: 0; padding: 0; background: transparent; max-width: min(92vw, 980px); max-height: 92vh; overflow: visible; color: #f1ede6; }
+dialog.lb::backdrop { background: rgba(4, 4, 8, 0.86); backdrop-filter: blur(10px); }
+.lb figure { margin: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.lb img { max-height: 76vh; width: auto; border-radius: 16px; box-shadow: 0 50px 90px -30px #000; }
+.lb figcaption { display: flex; gap: 14px; align-items: baseline; font: italic 500 24px/1 var(--f-serif); }
+.lb figcaption .label { color: #8d8aa3; font-style: normal; }
+.lb-ctrls { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.lb .icon-btn { background: rgba(255, 255, 255, 0.08); color: #f1ede6; border-color: rgba(255, 255, 255, 0.18); }
+
+/* ── Finale: say hello + end credits on a planet horizon ── */
+.finale { position: relative; overflow: clip; padding-top: clamp(100px, 14vw, 200px); }
+.fin-inner { position: relative; z-index: 2; text-align: center; }
+.c-hey { margin: 0 0 8px; font: 400 clamp(24px, 2.8vw, 38px)/1 var(--f-script); color: var(--hey); transform: rotate(-4deg); }
+.say { margin: 0 auto; width: max-content; font: 400 12vw/0.8 var(--f-display); color: var(--name); text-transform: uppercase; white-space: nowrap; will-change: transform, filter, opacity; }
+.say span { display: inline-block; }
+.fin-sub { max-width: 46ch; margin: 28px auto; color: var(--fg-2); font-size: 17px; }
+.mail { display: flex; align-items: center; gap: 6px; max-width: 440px; margin-inline: auto; padding: 6px 6px 6px 22px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); backdrop-filter: blur(10px); }
+.mail a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; text-decoration: none; font: 600 clamp(17px, 1.7vw, 21px)/1.2 var(--f-body); letter-spacing: -0.01em; }
+.mail a:hover { color: var(--cyan); }
+.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.socials a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; font: 500 13px/1 var(--f-body); color: var(--fg-2); transition: color 0.2s, border-color 0.2s; }
+.socials a:hover { color: var(--fg); border-color: var(--violet); }
+.socials svg { width: 16px; height: 16px; }
+.horizon { position: relative; height: clamp(200px, 24vw, 340px); margin-top: clamp(60px, 8vw, 120px); }
+.horizon::before {
+  content: ""; position: absolute; left: 50%; top: -30%; width: 120%; height: 120%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 55% at 50% 72%, var(--glow-v), transparent 70%), radial-gradient(30% 35% at 50% 70%, var(--glow-c), transparent 70%);
+}
+.planet {
+  position: absolute; left: 50%; top: 34%; width: max(1900px, 210vw); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, var(--py, 0px));
+  background: radial-gradient(circle at 50% 0%, var(--planet-a), var(--planet-b) 18%);
+  box-shadow: 0 0 0 1px var(--rim), 0 -6px 30px -6px var(--rim), 0 -40px 140px -10px var(--glow-v), inset 0 22px 50px -26px var(--rim);
+}
+.credits { position: relative; z-index: 3; margin-top: calc(-1 * clamp(40px, 7vw, 110px)); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); text-align: center; }
+.credits .roll { gap: 12px; }
+.credits .roll dd { font-size: clamp(18px, 1.6vw, 21px); }
+.legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin: 40px 0 0; font-size: 13px; color: var(--fg-3); }
+.legal a { color: var(--fg-2); text-decoration: none; }
+.legal a:hover { color: var(--fg); }
+
+.toast {
+  position: fixed; z-index: 80; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translate(-50%, 20px);
+  padding: 12px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 500 14px/1.3 var(--f-body);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; max-width: calc(100vw - 32px);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 56px; }
+}
+@media (max-width: 760px) {
+  .links { display: none; }
+  .cue { display: none; }
+  .roll div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .roll dt, .roll dd { text-align: center; }
+  .hz-now { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+  html { scroll-behavior: auto; }
+  .hero { height: 100svh; }
+  .hz-pin { position: relative; height: auto; min-height: 0; overflow-x: auto; padding-block: 40px 90px; }
+  .hz-track { position: relative; top: 0; transform: none; padding-inline: max(var(--gutter), 16px); }
+  .hz-years, .hz-ticks { display: none; }
+  .drift { overflow-x: auto; }
+}
+</style>
+
+<div class="sky" aria-hidden="true">
+  <canvas id="stars"></canvas>
+  <div class="neb n1"></div><div class="neb n2"></div><div class="neb n3"></div>
+  <div class="vignette"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <nav class="bar" aria-label="Main">
+      <a class="brand" href="#top" aria-label="Shaun Fischmann, back to the opening"><img src="assets/sf-logo.svg" alt="" width="46" height="30"></a>
+      <ul class="links">
+        <li><a href="#about"><i>I</i>About</a></li>
+        <li><a href="#journey"><i>II</i>Journey</a></li>
+        <li><a href="#ai"><i>III</i>Shaun.AI</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="lang-en" aria-pressed="true">EN</button>
+          <button type="button" id="lang-fr" aria-pressed="false">FR</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme" aria-label="Switch colour theme">
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- OPENING TITLES -->
+  <section class="hero" id="hero" aria-labelledby="hero-name">
+    <div class="hero-pin" id="hero-pin">
+      <h1 class="sr-only" id="hero-name">Shaun Fischmann</h1>
+      <div class="scene" aria-hidden="true">
+        <div class="rig" id="rig">
+          <div class="layer" data-z="-520" id="ly-far"><div class="halo" id="halo"></div><div class="flare" id="flare"></div></div>
+          <div class="layer" data-z="-170" id="ly-back"><div class="w" id="w1"><span>Shaun</span></div></div>
+          <div class="layer" data-z="0" id="ly-port">
+            <div class="port" id="port">
+              <img class="p-dark" src="assets/dark-shaun.webp" alt="" width="1200" height="1200" fetchpriority="high">
+              <img class="p-light" src="assets/light-shaun.webp" alt="" width="1200" height="1200">
+            </div>
+          </div>
+          <div class="layer" data-z="150" id="ly-front"><p class="hey" id="hey">Hey, I'm</p><div class="w" id="w2"><span>Fischmann</span></div></div>
+          <div class="layer" data-z="340" id="ly-dust"><canvas id="dust"></canvas></div>
+        </div>
+      </div>
+      <div class="billing wrap" id="billing">
+        <p class="tagline">Technical Partnership Manager <b>&amp;</b> Web Developer</p>
+        <p class="sub">Specializing in <strong>real estate platforms</strong>, <strong>PHP</strong> web applications, <strong>API integrations</strong> &amp; enterprise <strong>CRM architecture</strong>. Passionate about <strong>generative AI</strong> and <strong>creative</strong> digital experiences.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#contact">Connect with me
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></a>
+          <a class="btn btn-ghost" href="#ai">Explore gallery</a>
+        </div>
+      </div>
+      <div class="hero-fade" id="hero-fade" aria-hidden="true"></div>
+      <div class="cue" aria-hidden="true"><span class="label">Scroll</span><i></i></div>
+      <div class="letterbox lb-top" aria-hidden="true"></div><div class="letterbox lb-bot" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER I -->
+  <section id="about" aria-labelledby="about-title">
+    <header class="chapter wrap">
+      <p class="ch-kicker">Chapter I</p>
+      <h2 class="ch-title" id="about-title" data-chapter>Who I am</h2>
+    </header>
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-copy" data-rise>
+          <h3 class="bio-head">Partnership Manager @
+            <img class="logo-dark" src="assets/apimo-logo-white.svg" alt="Apimo" width="90" height="30">
+            <img class="logo-light" src="assets/apimo-logo.svg" alt="Apimo" width="90" height="30"></h3>
+          <p class="bio">Currently based in the <strong>south of France</strong>, I'm a <strong>Partnership Manager and Developer</strong> at Apimo, a leading PropTech CRM platform. Overseeing the entire integration lifecycle for our partner ecosystem, I collaborate with real estate portals, service providers, and AI companies while continuing to drive <strong>full-stack development</strong>, API design, and technical specification.</p>
+          <p class="bio">Having built my foundation here as a web developer, I've contributed <strong>tens of thousands of commits</strong> and millions of lines of code—a technical core that allows me to bridge the gap between engineering and strategic business growth.</p>
+          <p class="bio">I'm inherently curious and always eager to try new things, a mindset rooted in my <strong>multicultural background</strong>, which also made <strong>speaking multiple languages</strong> second nature. Off-screen, that love for discovery shows up in my interest in travel, local food scenes, new technologies, design, and my work with <strong>generative AI art</strong>.</p>
+        </div>
+        <div class="globe-col" data-rise>
+          <div class="globe" id="globe" role="group" aria-label="Skills, tools and passions">
+            <div class="ring r1"></div><div class="ring r2"></div>
+          </div>
+          <div class="globe-ui">
+            <p class="globe-info" id="globe-info" aria-live="polite">Skills, tools &amp; passions. Drag to spin, hover a star.</p>
+            <div class="chips" role="group" aria-label="Filter skills">
+              <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-f="tech" aria-pressed="false">Tech</button>
+              <button type="button" class="chip" data-f="creative" aria-pressed="false">Creative</button>
+              <button type="button" class="chip" data-f="hobby" aria-pressed="false">Hobby</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" aria-label="Key numbers">
+        <div class="stat" data-par="0.06"><span class="stat-n">12+</span><span class="label">Years at Apimo</span></div>
+        <div class="stat" data-par="-0.03"><span class="stat-n">60+</span><span class="label">API integrations built</span></div>
+        <div class="stat" data-par="0.09"><span class="stat-n">500+</span><span class="label">Partners mapped</span></div>
+        <div class="stat" data-par="-0.015"><span class="stat-n">4</span><span class="label">Languages spoken</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CHAPTER II -->
+  <section id="journey" aria-labelledby="journey-title">
+    <header class="chapter wrap">
+      <p class="ch-kicker">Chapter II</p>
+      <h2 class="ch-title" id="journey-title" data-chapter>The journey</h2>
+    </header>
+    <div class="hz" id="hz">
+      <div class="hz-pin">
+        <div class="hz-years" id="hz-years" aria-hidden="true"><span class="hz-year" id="hz-year">1993</span></div>
+        <div class="hz-rail" aria-hidden="true"></div>
+        <div class="hz-ticks" id="hz-ticks" aria-hidden="true"></div>
+        <ol class="hz-track" id="hz-track">
+          <li class="card title-card" data-cat="life" data-year="1993" data-label="1993" data-y="0">
+            <p class="tc-date label">September 1993</p>
+            <h3 class="tc-title">And there I was...</h3>
+          </li>
+          <li class="card" data-cat="life" data-label="1993–2014" data-y="-34">
+            <div class="card-body">
+              <p class="card-date">· · · <span class="label">Milestone</span></p>
+              <h3>Early life</h3>
+              <p>Grew up mainly in France and Malaysia, studied Network and Telecommunications @ the University of Sophia-Antipolis in the South of France and got my Bachelor's degree in 2014.</p>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-year="2013" data-label="2013" data-y="30">
+            <figure class="card-img"><img src="assets/tl/apimo-jungle.webp" alt="Apimo Logo" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">October 2013 <span class="label">Work</span></p>
+              <h3>Web Developer @ Apimo</h3>
+              <p>Joined Apimo as a Web Developer building real estate CRM applications, core backend services in PHP Symfony/MySQL, and property synchronization feeds.</p>
+              <div class="card-meta"><a class="ev-link" href="https://www.apimo.com/" target="_blank" rel="noopener">↗ apimo.com</a><span class="tag">PHP</span><span class="tag">MySQL</span><span class="tag">CRM</span><span class="tag">API</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-year="2017" data-label="2017" data-y="-30">
+            <div class="card-body">
+              <p class="card-date">November 2017 <span class="label">Work</span></p>
+              <h3>Project Manager @ Apimo</h3>
+              <p>Stepped up to manage white-label projects for key local and international accounts—handling onboarding, technical consulting, and leading developers to ship custom client solutions.</p>
+              <div class="card-meta"><span class="tag">Project Management</span><span class="tag">Software Development</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-year="2018" data-label="2018" data-y="34">
+            <div class="card-body">
+              <p class="card-date">February 2018 <span class="label">Work</span></p>
+              <h3>Industry Conferences &amp; Networking</h3>
+              <p>Attended Property Portal Watch in Bangkok (my first professional event!), connecting with real estate C-level executives and founders. Went on to represent Apimo at key industry events, including RENT in Paris and PPW in Madrid.</p>
+              <div class="card-meta"><a class="ev-link" href="https://www.onlinemarketplaces.com/" target="_blank" rel="noopener">↗ onlinemarketplaces.com</a><span class="tag">Networking</span><span class="tag">Conferences</span><span class="tag">Events</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-year="2022" data-label="2022" data-y="-28">
+            <div class="card-body">
+              <p class="card-date">December 2022 <span class="label">Work</span></p>
+              <h3>Partnership Manager @ Apimo</h3>
+              <p>Transitioned to leading technical partnerships at Apimo while remaining hands-on in code, architecting integration lifecycles, API partner ecosystems, and strategic collaborations.</p>
+              <div class="card-meta"><span class="tag">Partnerships</span><span class="tag">Strategy</span><span class="tag">PropTech</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="life" data-year="2023" data-label="2023" data-y="30">
+            <figure class="card-img"><img src="assets/tl/freefall.webp" alt="First time skydiving" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">September 2023 <span class="label">Milestone</span></p>
+              <h3>Skydiving Milestone</h3>
+              <p>Took the leap. Crossed off a major personal bucket-list item (which I will do again, for sure).</p>
+            </div>
+          </li>
+          <li class="card" data-cat="life" data-label="2023" data-y="-30">
+            <figure class="card-img"><img src="assets/tl/panda-painting-paris.webp" alt="AI Art Exploration by Shaun.AI" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">December 2023 <span class="label">Milestone</span></p>
+              <h3>Launched @Shaun.AI</h3>
+              <p>After discovering AI art in 2022, I dived deeper into generative AI visual models and diffusion algorithms, launching @Shaun.AI as a dedicated creative outlet for experimental digital art</p>
+              <div class="card-meta"><a class="ev-link" href="https://www.instagram.com/shaun.ai/" target="_blank" rel="noopener">↗ instagram.com</a><span class="tag">Social media</span><span class="tag">AI Art</span><span class="tag">Photoshop</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="life" data-year="2024" data-label="2024" data-y="32">
+            <figure class="card-img"><img src="assets/tl/gen48.webp" alt="Gen:48 AI Short Film by Shaun.AI" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">February 2024 <span class="label">Milestone</span></p>
+              <h3>GEN:48 Short Film Competition</h3>
+              <p>Competed in Runway's 48-hour AI short film contest, creating 'Burning Canyons' from concept, script, and storyboard to final AI generation and edit in a single weekend. Later the same year, I would also enter a similar contest by ElevenLabs and PikaLabs with 'Beyond Dreams'.</p>
+              <div class="card-meta"><a class="ev-link" href="https://www.youtube.com/watch?v=6nEvyhT-wHQ" target="_blank" rel="noopener">↗ youtube.com 1</a><a class="ev-link" href="https://www.youtube.com/watch?v=8uPkb1N7AHE" target="_blank" rel="noopener">↗ youtube.com 2</a><span class="tag">Competition</span><span class="tag">AI Short Film</span><span class="tag">Davinci Resolve</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-label="2024" data-y="-32">
+            <figure class="card-img"><img src="assets/tl/iartistes-challenge.webp" alt="I.Artistes Challenge by La Banque Postale" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">June 2024 <span class="label">Work</span></p>
+              <h3>Campaign with La Banque Postale</h3>
+              <p>Shaun.AI was commissioned by La Banque Postale to create artwork for their I.Artistes Challenge, which I won via public vote. Later on, I worked on a FOOH (Fake Out Of Home) online campaign for them, which was featured on Brut and other media outlets.</p>
+              <div class="card-meta"><a class="ev-link" href="https://www.instagram.com/p/C9msvG2t_Ep/" target="_blank" rel="noopener">↗ instagram.com 1</a><a class="ev-link" href="https://www.instagram.com/p/DA2sEO2yb0N/" target="_blank" rel="noopener">↗ instagram.com 2</a><a class="ev-link" href="https://www.instagram.com/p/DBYjjAngrxv/" target="_blank" rel="noopener">↗ instagram.com 3</a><span class="tag">Shaun.AI</span><span class="tag">AI Art</span><span class="tag">Creative</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="life" data-year="2026" data-label="2026" data-y="30">
+            <div class="card-body">
+              <p class="card-date">August 2026 <span class="label">Milestone</span></p>
+              <h3>Building this website</h3>
+              <p>Decided to build my own website after many years of thinking about it (and also lacking time). With AI and the tools surrounding it, the process has been much easier and very interesting. On top of the speed of development, I'm able to learn and experiment with modern technologies and UI/UX features.</p>
+              <div class="card-meta"><span class="tag">Astro</span><span class="tag">AI Agents</span><span class="tag">Antigravity IDE</span></div>
+            </div>
+          </li>
+          <li class="card" data-cat="work" data-label="2026" data-y="-30">
+            <figure class="card-img"><img src="assets/tl/apimo-partners.webp" alt="Apimo Partners: 500+ integrations orbiting one real estate CRM" loading="lazy"></figure>
+            <div class="card-body">
+              <p class="card-date">September 2026 <span class="label">Work</span></p>
+              <h3>Launched apimo.heyshaun.fr</h3>
+              <p>Built a constellation of Apimo's 500+ integrations (portals, MLS and proptech tools) in six languages, so agencies can check that their tools work with Apimo and companies can see how to become a partner.</p>
+              <div class="card-meta"><a class="ev-link" href="https://apimo.heyshaun.fr/" target="_blank" rel="noopener">↗ apimo.heyshaun.fr</a><span class="tag">Partnerships</span><span class="tag">Astro</span><span class="tag">Cloudflare Workers</span><span class="tag">i18n</span></div>
+            </div>
+          </li>
+          <li class="card title-card" data-cat="life" data-label="Now" data-y="0">
+            <p class="tc-date label">Now</p>
+            <h3 class="tc-title">To be continued…</h3>
+          </li>
+        </ol>
+        <div class="hz-hud wrap" aria-hidden="true"><span class="hz-now" id="hz-now">1993</span><div class="hz-bar"><i id="hz-fill"></i></div><span class="label">Now</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER III -->
+  <section class="ai" id="ai" aria-labelledby="ai-title">
+    <header class="chapter wrap">
+      <p class="ch-kicker">Chapter III</p>
+      <h2 class="ch-title" id="ai-title" data-chapter>Shaun<span class="o">.AI</span></h2>
+      <div class="ai-links" data-rise>
+        <a class="btn btn-ghost insta" href="https://www.instagram.com/shaun.ai/" target="_blank" rel="noopener"><span data-icon="instagram"></span>@shaun.ai</a>
+        <a class="btn btn-primary" href="#ai" id="open-gallery">Explore more works
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </header>
+    <div class="drift" id="drift" aria-label="Shaun.AI artworks"></div>
+    <div class="wrap drift-foot"><span class="label">Click any piece to open it</span></div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="finale" id="contact" aria-labelledby="say">
+    <div class="wrap fin-inner">
+      <p class="c-hey">Let's connect</p>
+      <h2 class="say" id="say" data-chapter><span>Say</span> <span>hello!</span></h2>
+      <p class="fin-sub" data-rise>Whether you have a project in mind, or want to talk web development, Proptech, AI, feel free to connect or drop me a message.</p>
+      <div data-rise>
+        <div class="mail">
+          <a href="mailto:contact@heyshaun.fr" id="mail">contact@heyshaun.fr</a>
+          <button type="button" class="icon-btn" id="copy" aria-label="Copy email address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        </div>
+        <div class="socials">
+          <a href="https://github.com/shaunfischmann" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub</a>
+          <a href="https://www.linkedin.com/in/sfischmann/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
+          <a href="https://www.instagram.com/shaun.ai/" target="_blank" rel="noopener"><span data-icon="instagram"></span>Instagram</a>
+        </div>
+      </div>
+    </div>
+    <div class="horizon" aria-hidden="true"><div class="planet" id="planet"></div></div>
+    <footer class="credits wrap">
+      <dl class="roll">
+        <div><dt class="label">Written, directed &amp; coded by</dt><dd>Shaun Fischmann</dd></div>
+        <div><dt class="label">Visual effects</dt><dd>Shaun.AI</dd></div>
+        <div><dt class="label">Built with</dt><dd>Astro, Cloudflare &amp; some help from AI</dd></div>
+        <div><dt class="label">Filmed on location</dt><dd>The south of France</dd></div>
+      </dl>
+      <p class="legal"><span>© 2026 Shaun Fischmann</span><a href="https://heyshaun.fr/en/legal-notice/" target="_blank" rel="noopener">Legal notice</a><a href="https://heyshaun.fr/en/credits/" target="_blank" rel="noopener">Credits</a><a href="#top">Back to the opening ↑</a></p>
+    </footer>
+  </section>
+</main>
+
+<dialog class="lb" id="lb" aria-label="Artwork viewer">
+  <figure>
+    <img id="lb-img" src="" alt="">
+    <figcaption><span id="lb-title"></span><span class="label" id="lb-count"></span></figcaption>
+  </figure>
+  <div class="lb-ctrls">
+    <button type="button" class="icon-btn" id="lb-prev" aria-label="Previous artwork"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" class="icon-btn" id="lb-close" aria-label="Close viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="icon-btn" id="lb-next" aria-label="Next artwork"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ICONS={"adobe":"<svg role=\"img\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"271\" height=\"240\" viewBox=\"0 0 270.773 239.252\"><title>Adobe</title><path d=\"M170.486 0l100.287 239.252V0zM0 0v239.252L100.287 0zm91.689 190.549h45.849l20.056 48.703h41.546L134.67 87.387z\"/></svg>","apache":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Apache</title><path d=\"M17.805 2.197v.066h.156v.44h.072v-.44h.156v-.066zm.9 0l-.175.353-.172-.353h-.087v.506h.067V2.3l.172.35h.045l.172-.35v.404h.066v-.506zm-4.257 1c-.204.31-.424.66-.66 1.06l-.04.062a44.457 44.457 0 00-1.265 2.29c-.187.36-.38.742-.577 1.146l2.267-.25c.66-.302.955-.578 1.242-.976a15.5 15.5 0 00.23-.342c.23-.363.46-.763.663-1.16.197-.386.37-.767.505-1.11.083-.22.15-.422.198-.6.042-.158.074-.307.1-.45-.884.15-1.965.295-2.668.33zM11.894 7.78l-.077.16c-.078.16-.157.32-.236.488-.086.18-.172.364-.26.552l-.132.287a75.265 75.265 0 00-1.427 3.3c-.163.397-.327.807-.493 1.23-.15.38-.297.765-.45 1.164l-.02.06c-.15.396-.3.802-.453 1.22l-.01.027.72-.08a.213.213 0 01-.042-.006c.863-.106 2.01-.75 2.75-1.547.342-.367.652-.8.94-1.306.213-.377.413-.795.604-1.258.168-.405.328-.843.48-1.318-.196.105-.423.18-.673.235a2.184 2.184 0 01-.273.046c.806-.31 1.314-.905 1.683-1.64a2.816 2.816 0 01-.968.428c-.06.012-.116.022-.174.03l-.043.006h.002c.278-.118.514-.248.718-.403a2.571 2.571 0 00.637-.698l.063-.104.077-.154a8.107 8.107 0 00.367-.85l.03-.088a3.04 3.04 0 00.123-.463.733.733 0 01-.094.065c-.243.145-.66.277-.996.34l.663-.074-.664.073h-.017l-.1.017c.006-.003.01-.006.017-.008l-2.265.25-.013.022zM8.27 16.45c-.117.323-.236.654-.355.992l-.005.015c-.016.046-.032.094-.05.142-.08.227-.15.432-.31.9.264.12.475.435.675.793a1.44 1.44 0 00-.466-.99c1.293.06 2.41-.27 2.99-1.217.05-.084.096-.173.14-.268-.26.333-.59.474-1.2.44 0 0-.004 0-.005.002l.004-.002c.9-.404 1.354-.79 1.754-1.433.094-.153.186-.32.28-.503-.788.81-1.702 1.04-2.664.865l-.72.078a6.43 6.43 0 00-.067.183zM15.42.112c-.376.222-1 .85-1.748 1.763l.686 1.294c.48-.687.97-1.307 1.462-1.836l.058-.062c-.02.02-.04.04-.057.062-.16.176-.644.74-1.375 1.863.703-.035 1.784-.18 2.666-.33.262-1.47-.258-2.142-.258-2.142s-.66-1.07-1.436-.61zm-3.084 6.402a40.253 40.253 0 011.306-2.26l.04-.064c.224-.352.45-.693.677-1.02l-.685-1.293-.157.192c-.197.245-.403.51-.613.79a39.853 39.853 0 00-2.016 2.97l-.022.038.893 1.763c.19-.378.38-.752.575-1.118zm-3.73 8.32c.158-.406.319-.81.483-1.225.156-.394.32-.79.484-1.19a91.133 91.133 0 011.6-3.604l.205-.424c.12-.243.237-.485.36-.724a.125.125 0 01.02-.04l-.895-1.763-.044.07c-.207.34-.414.687-.617 1.042a38.056 38.056 0 00-1.092 2.04l-.094.193a24.573 24.573 0 00-1.258 3.087 18.492 18.492 0 00-.52 1.997l.896 1.77c.117-.317.24-.638.364-.963zm-1.376-.476a13.38 13.38 0 00-.234 1.692c0 .02-.004.04-.005.06-.28-.45-1.03-.888-1.026-.884.537.778.944 1.55 1.005 2.31-.29.058-.684-.027-1.14-.195.475.436.83.556.97.588-.434.03-.89.328-1.346.67.668-.27 1.21-.38 1.596-.29-.61 1.74-1.23 3.655-1.843 5.69a.538.538 0 00.364-.354c.11-.368.84-2.786 1.978-5.965l.097-.27.028-.078c.12-.332.246-.672.374-1.02l.09-.237v-.004L7.24 14.3c-.003.02-.01.04-.012.06z\"/></svg>","asana":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Asana</title><path d=\"M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z\"/></svg>","astro":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Astro</title><path d=\"M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z\"/></svg>","claude":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Claude</title><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>","css":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>CSS</title><path d=\"M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63\"/></svg>","davinci":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>DaVinci Resolve</title><path d=\"M17.621 0 5.977.004c-1.37 0-2.756.345-3.762 1.11a4.925 4.925 0 0 0-1.61 2.003C.233 3.93 0 5.02 0 5.951l.012 12.2c.002 1.604.479 3.057 1.461 4.112.984 1.056 2.462 1.683 4.331 1.691L16.856 24c1.26.005 3.095-.036 4.303-.714 1.075-.605 2.025-1.556 2.497-2.984.278-.84.345-2.084.344-3.147l-.021-11.13c-.002-.888-.15-2.023-.547-2.934-.425-.976-1.181-1.815-2.322-2.425C20.353.26 19.123 0 17.622 0zm0 .93c1.378 0 2.538.295 3.04.565.977.523 1.544 1.166 1.889 1.96.315.721.47 1.793.473 2.572l.018 11.13c.002 1.013-.097 2.257-.298 2.86-.396 1.202-1.146 1.946-2.063 2.462-.814.457-2.612.593-3.82.588l-11.05-.044c-1.657-.007-2.832-.534-3.626-1.386-.792-.851-1.212-2.06-1.212-3.485L.999 5.95c0-.829.196-1.827.474-2.437.345-.757.75-1.207 1.365-1.674C3.585 1.27 4.868.97 6.08.97zm-5.66 3.423c-1.976.089-3.204 1.658-3.214 3.29.019 1.443 1.635 3.481 2.884 4.53.12.099.154.109.33.18.062.025.198-.047.327-.135.36-.245.993-.947 1.648-1.738a7.67 7.67 0 0 0 1.031-1.683c.409-.89.261-1.599.235-1.888a3.983 3.983 0 0 0-.99-1.692 3.36 3.36 0 0 0-2.251-.864zm4.172 7.922a10.185 10.185 0 0 0-3.244.61c-.15.058-.26.1-.374.17-.057.036-.11.135-.105.292.017.433.29 1.278.624 2.27.384 1.135 1.066 2.27 1.844 2.74a3.23 3.23 0 0 0 2.53.342c.832-.243 1.595-.868 1.962-1.546.986-1.818.19-3.548-1.121-4.417-.447-.296-1.133-.445-1.89-.46-.074 0-.15-.002-.226-.001zm-8.432.038a6.201 6.201 0 0 0-.752.047c-.596.078-.932.273-1.29.51a3.177 3.177 0 0 0-1.365 1.979c-.075.552-.086 1.053.033 1.507.433 1.389 1.326 2.222 2.847 2.452.636.028 1.37-.063 1.99-.45 1.269-.782 2.08-3.17 2.412-4.742.053-.176.035-.357-.013-.42-.005-.067-.044-.113-.19-.183-.398-.192-1.32-.417-2.375-.6a7.68 7.68 0 0 0-1.297-.1z\"/></svg>","gemini":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Google Gemini</title><path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/></svg>","git":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Git</title><path d=\"M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z\"/></svg>","github":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>GitHub</title><path d=\"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12\"/></svg>","html":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>HTML5</title><path d=\"M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z\"/></svg>","instagram":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Instagram</title><path d=\"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077\"/></svg>","javascript":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>JavaScript</title><path d=\"M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z\"/></svg>","jquery":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>jQuery</title><path d=\"M1.525 5.87c-2.126 3.054-1.862 7.026-.237 10.269.037.079.078.154.118.229.023.052.049.1.077.15.013.027.031.056.047.082.026.052.054.102.081.152l.157.266c.03.049.057.097.09.146.056.094.12.187.178.281.026.04.05.078.079.117a6.368 6.368 0 00.31.445c.078.107.156.211.24.315.027.038.058.076.086.115l.22.269c.028.03.055.067.084.099.098.118.202.233.306.35l.005.006a3.134 3.134 0 00.425.44c.08.083.16.165.245.245l.101.097c.111.105.223.209.34.309.002 0 .003.002.005.003l.057.05c.102.089.205.178.31.26l.125.105c.085.068.174.133.26.2l.137.105c.093.07.192.139.287.207.035.025.07.05.106.073l.03.023.28.185.12.08c.148.094.294.184.44.272.041.02.084.044.123.068.108.062.22.125.329.183.06.034.122.063.184.094.075.042.153.083.234.125a.324.324 0 01.056.023c.033.015.064.031.096.047.12.06.245.118.375.175.024.01.05.02.076.034.144.063.289.123.438.182.034.01.07.027.105.04.135.051.274.103.411.152l.05.018c.154.052.305.102.46.15.036.01.073.023.111.033.16.048.314.105.474.137 10.273 1.872 13.258-6.177 13.258-6.177-2.508 3.266-6.958 4.127-11.174 3.169-.156-.036-.312-.086-.47-.132a13.539 13.539 0 01-.567-.182l-.062-.024c-.136-.046-.267-.097-.4-.148a1.615 1.615 0 00-.11-.04c-.148-.06-.29-.121-.433-.184-.031-.01-.057-.024-.088-.036a23.44 23.44 0 01-.362-.17 1.485 1.485 0 01-.106-.052c-.094-.044-.188-.095-.28-.143a3.947 3.947 0 01-.187-.096c-.114-.06-.227-.125-.34-.187-.034-.024-.073-.044-.112-.066a15.922 15.922 0 01-.439-.27 2.107 2.107 0 01-.118-.078 6.01 6.01 0 01-.312-.207c-.035-.023-.067-.048-.103-.073a9.553 9.553 0 01-.295-.212c-.042-.034-.087-.066-.132-.1-.088-.07-.177-.135-.265-.208l-.118-.095a10.593 10.593 0 01-.335-.28.258.258 0 00-.037-.031l-.347-.316-.1-.094c-.082-.084-.166-.164-.25-.246l-.098-.1a9.081 9.081 0 01-.309-.323l-.015-.016c-.106-.116-.21-.235-.313-.355-.027-.03-.053-.064-.08-.097l-.227-.277a21.275 21.275 0 01-.34-.449C2.152 11.79 1.306 7.384 3.177 3.771m4.943-.473c-1.54 2.211-1.454 5.169-.254 7.508a9.111 9.111 0 00.678 1.133c.23.33.484.721.793.988.107.122.223.24.344.36l.09.09c.114.11.232.217.35.325l.016.013a9.867 9.867 0 00.414.342c.034.023.063.05.096.073.14.108.282.212.428.316l.015.009c.062.045.128.086.198.13.028.018.06.042.09.06.106.068.21.132.318.197.017.007.032.016.048.023.09.055.188.108.282.157.033.02.065.035.1.054.066.033.132.068.197.102l.032.014c.135.067.273.129.408.19.034.014.063.025.092.039.111.048.224.094.336.137.05.017.097.037.144.052.102.038.21.073.31.108l.14.045c.147.045.295.104.449.13C22.164 17.206 24 11.098 24 11.098c-1.653 2.38-4.852 3.513-8.261 2.628a8.04 8.04 0 01-.449-.13c-.048-.014-.09-.029-.136-.043-.104-.036-.211-.07-.312-.109l-.144-.054c-.113-.045-.227-.087-.336-.135-.034-.015-.065-.025-.091-.04-.14-.063-.281-.125-.418-.192l-.206-.107-.119-.06a5.673 5.673 0 01-.265-.15.62.62 0 01-.062-.035c-.106-.066-.217-.13-.318-.198-.034-.019-.065-.042-.097-.062l-.208-.136c-.144-.1-.285-.208-.428-.313-.032-.029-.063-.053-.094-.079-1.499-1.178-2.681-2.79-3.242-4.613-.59-1.897-.46-4.023.56-5.75m4.292-.147c-.909 1.334-.996 2.99-.37 4.46.665 1.563 2.024 2.79 3.608 3.37.065.025.128.046.196.07l.088.027c.092.03.185.063.28.084 4.381.845 5.567-2.25 5.886-2.704-1.043 1.498-2.792 1.857-4.938 1.335a4.85 4.85 0 01-.516-.16 6.352 6.352 0 01-.618-.254 6.53 6.53 0 01-1.082-.66c-1.922-1.457-3.113-4.236-1.859-6.5\"/></svg>","mistral":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Mistral AI</title><path d=\"M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z\"/></svg>","mysql":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>MySQL</title><path d=\"M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z\"/></svg>","nginx":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>NGINX</title><path d=\"M12 0L1.605 6v12L12 24l10.395-6V6L12 0zm6 16.59c0 .705-.646 1.29-1.529 1.29-.631 0-1.351-.255-1.801-.81l-6-7.141v6.66c0 .721-.57 1.29-1.274 1.29H7.32c-.721 0-1.29-.6-1.29-1.29V7.41c0-.705.63-1.29 1.5-1.29.646 0 1.38.255 1.83.81l5.97 7.141V7.41c0-.721.6-1.29 1.29-1.29h.075c.72 0 1.29.6 1.29 1.29v9.18H18z\"/></svg>","openai":"<svg role=\"img\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0.5068447883477423 0.5070009103322679 23.99307012097643 23.99310226829465\" width=\"716\" height=\"716\"><title>OpenAI</title><path  d=\"m22.7 9.8c0.6-2.1 0-4.3-1.6-5.9-1.6-1.6-3.8-2.1-5.9-1.6-1.5-1.5-3.7-2.2-5.9-1.6-2.1 0.6-3.7 2.3-4.3 4.3-2 0.6-3.7 2.2-4.3 4.3-0.6 2.2 0.1 4.4 1.6 5.9-0.5 2.1 0 4.3 1.6 5.9 1.6 1.6 3.8 2.2 5.9 1.6 1.5 1.5 3.7 2.2 5.9 1.6 2.1-0.6 3.7-2.3 4.3-4.3 2-0.6 3.7-2.2 4.3-4.3 0.6-2.2-0.1-4.4-1.6-5.9zm-2.5-4.9c1 1 1.5 2.5 1.3 3.9l-5.1-2.9c-0.2-0.1-0.5-0.1-0.7 0l-5.9 3.4v-2.2c0-0.2 0.1-0.3 0.2-0.4l4.5-2.6c1.8-1 4.1-0.8 5.7 0.8zm-7.7 4.4l2.7 1.6v3.2l-2.7 1.6-2.7-1.6v-3.2zm-6.3-2.8c0-2 1.4-3.9 3.5-4.5 1.4-0.4 2.9 0 4.1 0.9l-5.1 2.9c-0.2 0.1-0.4 0.3-0.4 0.6v6.9l-1.9-1.2c-0.1 0-0.2-0.2-0.2-0.3v-5.3zm-4.2 3.2c0.4-1.5 1.5-2.6 2.8-3.2v5.9c0 0.3 0.1 0.5 0.3 0.6l6 3.4-2 1.2c-0.1 0-0.3 0-0.4 0l-4.5-2.6c-1.8-1.1-2.7-3.2-2.2-5.3zm2.8 10.4c-1.1-1.1-1.5-2.5-1.3-3.9l5.1 2.9c0.2 0.1 0.4 0.1 0.7 0l5.9-3.4v2.2c0 0.2-0.1 0.3-0.2 0.4l-4.5 2.6c-1.8 1-4.2 0.8-5.7-0.8zm14-1.7c-0.1 2.1-1.4 4-3.5 4.5-1.5 0.4-3 0.1-4.1-0.8l5-2.9c0.3-0.1 0.4-0.4 0.4-0.6v-6.9l1.9 1.1c0.2 0.1 0.3 0.3 0.3 0.4v5.2zm4.1-3.1c-0.4 1.5-1.4 2.6-2.7 3.1v-5.8c0-0.3-0.2-0.5-0.4-0.6l-5.9-3.5 1.9-1.1c0.1-0.1 0.3-0.1 0.4 0l4.6 2.6c1.7 1.1 2.7 3.2 2.1 5.3z\"/></svg>","php":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>PHP</title><path d=\"M7.01 10.207h-.944l-.515 2.648h.838c.556 0 .97-.105 1.242-.314.272-.21.455-.559.55-1.049.092-.47.05-.802-.124-.995-.175-.193-.523-.29-1.047-.29zM12 5.688C5.373 5.688 0 8.514 0 12s5.373 6.313 12 6.313S24 15.486 24 12c0-3.486-5.373-6.312-12-6.312zm-3.26 7.451c-.261.25-.575.438-.917.551-.336.108-.765.164-1.285.164H5.357l-.327 1.681H3.652l1.23-6.326h2.65c.797 0 1.378.209 1.744.628.366.418.476 1.002.33 1.752a2.836 2.836 0 0 1-.305.847c-.143.255-.33.49-.561.703zm4.024.715l.543-2.799c.063-.318.039-.536-.068-.651-.107-.116-.336-.174-.687-.174H11.46l-.704 3.625H9.388l1.23-6.327h1.367l-.327 1.682h1.218c.767 0 1.295.134 1.586.401s.378.7.263 1.299l-.572 2.944h-1.389zm7.597-2.265a2.782 2.782 0 0 1-.305.847c-.143.255-.33.49-.561.703a2.44 2.44 0 0 1-.917.551c-.336.108-.765.164-1.286.164h-1.18l-.327 1.682h-1.378l1.23-6.326h2.649c.797 0 1.378.209 1.744.628.366.417.477 1.001.331 1.751zM17.766 10.207h-.943l-.516 2.648h.838c.557 0 .971-.105 1.242-.314.272-.21.455-.559.551-1.049.092-.47.049-.802-.125-.995s-.524-.29-1.047-.29z\"/></svg>","postman":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Postman</title><path d=\"M13.527.099C6.955-.744.942 3.9.099 10.473c-.843 6.572 3.8 12.584 10.373 13.428 6.573.843 12.587-3.801 13.428-10.374C24.744 6.955 20.101.943 13.527.099zm2.471 7.485a.855.855 0 0 0-.593.25l-4.453 4.453-.307-.307-.643-.643c4.389-4.376 5.18-4.418 5.996-3.753zm-4.863 4.861l4.44-4.44a.62.62 0 1 1 .847.903l-4.699 4.125-.588-.588zm.33.694l-1.1.238a.06.06 0 0 1-.067-.032.06.06 0 0 1 .01-.073l.645-.645.512.512zm-2.803-.459l1.172-1.172.879.878-1.979.426a.074.074 0 0 1-.085-.039.072.072 0 0 1 .013-.093zm-3.646 6.058a.076.076 0 0 1-.069-.083.077.077 0 0 1 .022-.046h.002l.946-.946 1.222 1.222-2.123-.147zm2.425-1.256a.228.228 0 0 0-.117.256l.203.865a.125.125 0 0 1-.211.117h-.003l-.934-.934-.294-.295 3.762-3.758 1.82-.393.874.874c-1.255 1.102-2.971 2.201-5.1 3.268zm5.279-3.428h-.002l-.839-.839 4.699-4.125a.952.952 0 0 0 .119-.127c-.148 1.345-2.029 3.245-3.977 5.091zm3.657-6.46l-.003-.002a1.822 1.822 0 0 1 2.459-2.684l-1.61 1.613a.119.119 0 0 0 0 .169l1.247 1.247a1.817 1.817 0 0 1-2.093-.343zm2.578 0a1.714 1.714 0 0 1-.271.218h-.001l-1.207-1.207 1.533-1.533c.661.72.637 1.832-.054 2.522zM18.855 6.05a.143.143 0 0 0-.053.157.416.416 0 0 1-.053.45.14.14 0 0 0 .023.197.141.141 0 0 0 .084.03.14.14 0 0 0 .106-.05.691.691 0 0 0 .087-.751.138.138 0 0 0-.194-.033z\"/></svg>","symfony":"<svg role=\"img\" fill=\"currentColor\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Symfony</title><path d=\"M24 12c0 6.628-5.372 12-12 12S0 18.628 0 12 5.372 0 12 0s12 5.372 12 12zm-6.753-7.561c-1.22.042-2.283.715-3.075 1.644-.878 1.02-1.461 2.229-1.881 3.461-.753-.614-1.332-1.414-2.539-1.761-.966-.297-2.015-.105-2.813.514-.41.319-.71.757-.861 1.254-.36 1.176.381 2.225.719 2.6l.737.79c.15.154.519.56.339 1.138-.193.631-.951 1.037-1.732.799-.348-.106-.848-.366-.734-.73.045-.15.152-.263.21-.391.052-.11.077-.194.095-.242.141-.465-.053-1.07-.551-1.223-.465-.143-.939-.03-1.125.566-.209.68.117 1.913 1.86 2.449 2.04.628 3.765-.484 4.009-1.932.153-.907-.255-1.582-1.006-2.447l-.612-.677c-.371-.37-.497-1.002-.114-1.485.324-.409.785-.584 1.539-.379 1.103.3 1.594 1.063 2.412 1.68-.338 1.11-.56 2.223-.759 3.222l-.123.746c-.585 3.07-1.033 4.757-2.194 5.726-.234.166-.57.416-1.073.434-.266.005-.352-.176-.355-.257-.006-.184.15-.271.255-.353.154-.083.39-.224.372-.674-.016-.532-.456-.994-1.094-.973-.477.017-1.203.465-1.176 1.286.028.85.819 1.485 2.012 1.444.638-.021 2.062-.281 3.464-1.949 1.633-1.911 2.09-4.101 2.434-5.706l.383-2.116c.213.024.441.042.69.048 2.032.044 3.049-1.01 3.064-1.776.01-.464-.304-.921-.744-.91-.386.009-.718.278-.806.654-.094.428.646.813.068 1.189-.41.266-1.146.452-2.184.3l.188-1.042c.386-1.976.859-4.407 2.661-4.467.132-.007.612.006.623.323.003.105-.022.134-.147.375-.115.155-.174.345-.168.537.017.504.4.836.957.816.743-.023.955-.748.945-1.119-.032-.874-.952-1.424-2.17-1.386z\"/></svg>"};</script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = () => getComputedStyle(root).getPropertyValue("--is-dark").trim() === "1";
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+
+  $$("[data-icon]").forEach((el) => { const svg = (window.ICONS || {})[el.dataset.icon]; if (svg) el.outerHTML = svg.replace("<svg", '<svg aria-hidden="true" width="16" height="16"'); });
+
+  const toast = $("#toast"); let toastT;
+  const say = (msg) => { toast.textContent = msg; toast.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("is-on"), 2600); };
+
+  /* Theme & language */
+  const saved = store.get("hs-mock-theme"); if (saved) root.dataset.theme = saved;
+  $("#theme").addEventListener("click", () => { const next = isDark() ? "light" : "dark"; root.dataset.theme = next; store.set("hs-mock-theme", next); drawStars(performance.now()); layoutHero(); update(); });
+  $("#lang-fr").addEventListener("click", () => say("Mockup only: the French copy isn't wired up here."));
+
+  /* Starfield — three depths, slow twinkle, scroll parallax */
+  const cv = $("#stars"), cx = cv.getContext("2d"); let stars = [], SW = 0, SH = 0;
+  function makeStars() {
+    const dpr = Math.min(devicePixelRatio || 1, 2); SW = innerWidth; SH = innerHeight;
+    cv.width = SW * dpr; cv.height = SH * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.round((SW * SH) / 4000) }, () => { const big = Math.random() < 0.08; return { x: Math.random() * SW, y: Math.random() * SH, r: big ? 0.9 + Math.random() * 0.7 : 0.35 + Math.random() * 0.55, a: 0.25 + Math.random() * 0.6, s: 0.3 + Math.random() * 1.4, p: Math.random() * 6.28, d: big ? 0.08 : 0.015 + Math.random() * 0.03 }; });
+  }
+  function drawStars(t) {
+    cx.clearRect(0, 0, SW, SH); if (!isDark()) return;
+    const rgb = getComputedStyle(root).getPropertyValue("--star").trim(), sy = scrollY;
+    for (const s of stars) {
+      const a = reduced ? s.a : s.a * (0.6 + 0.4 * Math.sin(t * 0.001 * s.s + s.p));
+      let y = (s.y - sy * s.d) % SH; if (y < 0) y += SH;
+      cx.fillStyle = `rgba(${rgb},${a.toFixed(3)})`; cx.beginPath(); cx.arc(s.x, y, s.r, 0, 6.283); cx.fill();
+    }
+  }
+  makeStars(); drawStars(0);
+
+  /* ───────── Opening titles: a real 3D scene ───────── */
+  const hero = $("#hero"), pin = $("#hero-pin"), rig = $("#rig"), billing = $("#billing"), fade = $("#hero-fade");
+  const LY = $$(".layer", rig); const PERSP = 1000;
+  LY.forEach((el) => { const z = +el.dataset.z; el.style.transform = `translateZ(${z}px) scale(${((PERSP - z) / PERSP).toFixed(4)})`; });
+  const lyBack = $("#ly-back"), lyFront = $("#ly-front"), lyDust = $("#ly-dust");
+  const w1 = $("#w1"), w2 = $("#w2"), s1 = $("#w1 span"), s2 = $("#w2 span"), port = $("#port"), halo = $("#halo"), flare = $("#flare");
+  let lbH = 0;
+  // offsetWidth ignores transforms, so fitting stays right even mid-animation or inside the 3D rig
+  function fitTo(el, W) { el.style.fontSize = "100px"; const w = el.offsetWidth || 1; el.style.fontSize = (100 * W) / w + "px"; }
+  function layoutHero() {
+    const fw = pin.clientWidth, fh = pin.clientHeight;
+    const g = Math.max(16, Math.min(40, fw * 0.04)), W = Math.min(1160, fw - 2 * g);
+    fitTo(s1, W); fitTo(s2, W);
+    const h1 = s1.offsetHeight, h2 = s2.offsetHeight, gap = h2 * 0.06, nameH = h1 + gap + h2;
+    lbH = isDark() && !reduced ? Math.round(fh * 0.055) : 0;
+    const billTop = fh - lbH - 26 - billing.offsetHeight, top = 78, bot = billTop - 18;
+    const PHmax = Math.max(nameH * 2.1, Math.min(fw * 0.95, 520));
+    const PH = Math.max(nameH * 1.5, Math.min((bot - top) * 0.98, PHmax));
+    const a = nameH - 0.84 * PH, b = nameH + 0.08 * PH;
+    const Y0 = Math.max(top - a, (top + bot) / 2 - (a + b) / 2), x0 = (fw - W) / 2;
+    w1.style.left = x0 + "px"; w1.style.top = Y0 + "px";
+    const hey = $("#hey"); hey.style.left = x0 + h1 * 0.06 + "px"; hey.style.top = Y0 - hey.offsetHeight * 0.72 + "px";
+    w2.style.left = x0 + "px"; w2.style.top = Y0 + h1 + gap + "px";
+    Object.assign(port.style, { width: PH + "px", height: PH + "px", left: fw / 2 - PH * 0.505 + "px", top: Y0 + b - PH + "px" });
+    const hs = PH * 1.35; Object.assign(halo.style, { width: hs + "px", height: hs + "px", left: fw / 2 - hs / 2 + "px", top: Y0 + a + PH * 0.32 - hs / 2 + "px" });
+    flare.style.top = Y0 + a + PH * 0.2 + "px";
+    pin.style.setProperty("--lb", lbH + "px");
+  }
+  // Camera: pointer turns the rig, scrolling pushes it forward through the name.
+  let mx = 0, my = 0, tmx = 0, tmy = 0, heroP = 0, heroRaf = 0;
+  function heroFrame() {
+    mx += (tmx - mx) * 0.06; my += (tmy - my) * 0.06;
+    const p = heroP, e = ease(p);
+    fade.style.opacity = (smooth(0.62, 1, p) * 0.92).toFixed(3);
+    rig.style.transform = `translateZ(${(e * 270).toFixed(1)}px) rotateX(${(-my * 3.2 + e * 5).toFixed(3)}deg) rotateY(${(mx * 5.5).toFixed(3)}deg)`;
+    lyFront.style.opacity = (1 - smooth(0.25, 0.75, p)).toFixed(3);
+    lyBack.style.opacity = (1 - smooth(0.45, 1, p) * 0.8).toFixed(3);
+    lyDust.style.opacity = (1 - smooth(0.5, 1, p)).toFixed(3);
+    billing.style.opacity = (1 - clamp01(p * 2.4)).toFixed(3);
+    billing.style.transform = `translateY(${(-p * 90).toFixed(1)}px)`;
+    pin.style.setProperty("--lb", (lbH * (1 - clamp01(p * 2.2))).toFixed(1) + "px");
+    heroRaf = Math.abs(tmx - mx) > 0.0008 || Math.abs(tmy - my) > 0.0008 ? requestAnimationFrame(heroFrame) : 0;
+  }
+  const kickHero = () => { if (!heroRaf) heroRaf = requestAnimationFrame(heroFrame); };
+  if (!reduced) pin.addEventListener("pointermove", (e) => { tmx = (e.clientX / innerWidth - 0.5) * 2; tmy = (e.clientY / innerHeight - 0.5) * 2; kickHero(); });
+
+  // Foreground dust: soft bokeh drifting up, closest layer, so it moves the most.
+  const dc = $("#dust"), dx = dc.getContext("2d"); let motes = [], DW = 0, DH = 0;
+  function makeDust() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); DW = dc.clientWidth; DH = dc.clientHeight;
+    dc.width = DW * dpr; dc.height = DH * dpr; dx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    motes = Array.from({ length: Math.round((DW * DH) / 52000) }, () => ({ x: Math.random() * DW, y: Math.random() * DH, r: 1.5 + Math.random() * Math.random() * 16, a: 0.05 + Math.random() * 0.3, vy: 4 + Math.random() * 12, vx: (Math.random() - 0.5) * 6, ph: Math.random() * 6.28 }));
+  }
+  function drawDust(t, dt) {
+    dx.clearRect(0, 0, DW, DH); const rgb = getComputedStyle(root).getPropertyValue("--dust").trim();
+    for (const m of motes) {
+      m.y -= m.vy * dt; m.x += m.vx * dt + Math.sin(t * 0.0004 + m.ph) * 0.15; if (m.y < -20) { m.y = DH + 20; m.x = Math.random() * DW; }
+      const g = dx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r); g.addColorStop(0, `rgba(${rgb},${m.a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      dx.fillStyle = g; dx.beginPath(); dx.arc(m.x, m.y, m.r, 0, 6.283); dx.fill();
+    }
+  }
+  makeDust(); drawDust(0, 0);
+
+  /* ───────── Chapter I: 3D skill globe ───────── */
+  const L = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const LU = {
+    api: L('<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/><path d="m11 13 2 2 3-3"/>'),
+    crm: L('<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>'),
+    ai: L('<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.7h2a5.6 5.6 0 0 0 5.6-5.5C22 6 17.5 2 12 2z"/>'),
+    photo: L('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'),
+    languages: L('<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'),
+    travel: L('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+    finance: L('<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>'),
+    gaming: L('<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3A4 4 0 0 0 17.3 5z"/>'),
+    chess: L('<path d="M5 21h14M7 18h10"/><path d="M8.5 18c.3-3 1.6-4.6 3.4-6.2-1.7.1-3.4.8-4.6 1.6L5.6 12 9 6.5c.4-1.6 1.7-3.5 3.8-3.5 3.6 0 6.2 3.9 6.2 8.4V18"/>'),
+  };
+  const SK = [
+    ["php", "PHP", "tech", "12+ yrs backend experience", "#777bb4", 58], ["mysql", "MySQL", "tech", "Schema modeling & optimization", "#4479a1", 52],
+    ["symfony", "Symfony", "tech", "Legacy & Modern framework", "", 52], ["api", "REST APIs", "tech", "Over 60+ API integrations these last years", "#2ad8d2", 58],
+    ["crm", "PropTech CRM", "tech", "Real estate platform architecture", "#9384ff", 58], ["git", "Git", "tech", "", "#f03c2e", 46],
+    ["github", "GitHub", "tech", "", "", 46], ["apache", "Apache", "tech", "Web server config & deployment", "#d22128", 44],
+    ["nginx", "Nginx", "tech", "Web server config & deployment", "#009639", 44], ["postman", "Postman", "tech", "", "#ff6c37", 44],
+    ["jquery", "jQuery", "tech", "Legacy DOM manipulation", "#0769ad", 44], ["asana", "Asana", "tech", "Project & task management", "#f06a6a", 44],
+    ["openai", "OpenAI", "tech", "API integration & prompt engineering", "", 50],
+    ["ai", "AI Art", "creative", "Generative prompting & diffusion", "#e46bcc", 58], ["davinci", "DaVinci Resolve", "creative", "Video editing (social and short films)", "#5b8fd6", 48],
+    ["adobe", "Adobe Creative Suite", "creative", "Photoshop, Illustrator, Premiere Pro", "#fa0f00", 48], ["photo", "Photography", "creative", "Currently learning", "", 46],
+    ["languages", "Languages", "creative", "English 🇬🇧 French 🇫🇷 Spanish 🇪🇸 Chinese 🇨🇳", "#2ad8d2", 52], ["html", "HTML", "creative", "Who doesn't know HTML?", "#e34f26", 44],
+    ["css", "CSS", "creative", "Love seeing new css tricks", "#663399", 44], ["javascript", "JavaScript", "creative", "I know enough JS to get by, but not enough to be dangerous", "#f7df1e", 46],
+    ["gemini", "Gemini", "creative", "One of the main guys I used for this website", "#8e75b2", 46], ["mistral", "Mistral AI", "creative", "", "#fa520f", 44],
+    ["claude", "Claude", "creative", "", "#d97757", 46],
+    ["astro", "Astro", "hobby", "This website is built on Astro ❤️", "#bc52ee", 50], ["chess", "Chess", "hobby", "Mainly a bullet player on chess.com (with terrible rating)", "", 48],
+    ["travel", "Travel & Food", "hobby", "Culture, nature, but mainly for the food and coffee", "", 50], ["finance", "Financial Investment", "hobby", "Stocks, cryptos & ETFs", "", 46],
+    ["gaming", "Gaming", "hobby", "Built my own PC 🤓", "", 50],
+  ];
+  const globe = $("#globe"), ginfo = $("#globe-info");
+  const GN = SK.map((s, i) => {
+    const y = 1 - (2 * (i + 0.5)) / SK.length, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+    const b = document.createElement("button"); b.type = "button"; b.className = "gn"; b.style.setProperty("--s", s[5] + "px");
+    if (s[4]) b.style.setProperty("--brand", s[4]);
+    b.setAttribute("aria-label", s[1] + (s[3] ? ": " + s[3] : ""));
+    b.innerHTML = LU[s[0]] || (window.ICONS || {})[s[0]] || s[1][0];
+    const show = () => { ginfo.innerHTML = `<b>${s[1]}</b>${s[3] ? " · " + s[3] : ""}`; };
+    b.addEventListener("pointerenter", show); b.addEventListener("focus", show);
+    globe.appendChild(b); return { el: b, cat: s[2], p: { x: Math.cos(th) * r, y, z: Math.sin(th) * r } };
+  });
+  let gay = 0.6, gax = -0.32, gvy = 0, gdrag = null, ghover = false, gvis = false, gfilter = "all", graf = 0, glast = 0;
+  function renderGlobe() {
+    const R = globe.clientWidth * 0.37, P = R * 4.2, cY = Math.cos(gay), sY = Math.sin(gay), cX = Math.cos(gax), sX = Math.sin(gax);
+    for (const n of GN) {
+      const { x, y, z } = n.p, x1 = x * cY + z * sY, z1 = -x * sY + z * cY, y2 = y * cX - z1 * sX, z2 = y * sX + z1 * cX;
+      const s = P / (P - z2 * R), t = (z2 + 1) / 2, dim = gfilter !== "all" && n.cat !== gfilter ? 0.12 : 1;
+      n.el.style.transform = `translate3d(${(x1 * R * s).toFixed(1)}px, ${(y2 * R * s).toFixed(1)}px, 0) scale(${(s * (0.72 + 0.34 * t)).toFixed(3)})`;
+      n.el.style.zIndex = String(Math.round(t * 100));
+      n.el.style.opacity = ((0.42 + 0.58 * t) * dim).toFixed(3);
+      n.el.style.filter = t < 0.32 ? `blur(${((0.32 - t) * 6).toFixed(1)}px)` : "none";
+    }
+  }
+  function globeFrame(now) {
+    const dt = Math.min(0.05, (now - glast) / 1000 || 0); glast = now;
+    if (!gdrag) { const goal = ghover || reduced ? 0 : 0.2; gvy += (goal - gvy) * Math.min(1, dt * 1.6); gay += gvy * dt; }
+    renderGlobe();
+    graf = gvis && !document.hidden ? requestAnimationFrame(globeFrame) : 0;
+  }
+  const kickGlobe = () => { if (!graf && gvis) { glast = performance.now(); graf = requestAnimationFrame(globeFrame); } };
+  globe.addEventListener("pointerenter", () => (ghover = true)); globe.addEventListener("pointerleave", () => (ghover = false));
+  globe.addEventListener("pointerdown", (e) => { gdrag = { x: e.clientX, y: e.clientY, ay: gay, ax: gax, moved: 0, id: e.pointerId }; });
+  globe.addEventListener("pointermove", (e) => {
+    if (!gdrag) return; const ddx = e.clientX - gdrag.x, ddy = e.clientY - gdrag.y;
+    if (!gdrag.moved && Math.hypot(ddx, ddy) > 4) { gdrag.moved = 1; globe.setPointerCapture(gdrag.id); globe.classList.add("is-dragging"); }
+    if (gdrag.moved) { gay = gdrag.ay + ddx * 0.008; gax = Math.max(-1.2, Math.min(1.2, gdrag.ax - ddy * 0.006)); kickGlobe(); }
+  });
+  const endDrag = () => { gdrag = null; globe.classList.remove("is-dragging"); };
+  globe.addEventListener("pointerup", endDrag); globe.addEventListener("pointercancel", endDrag);
+  $$("[data-f]").forEach((c) => c.addEventListener("click", () => { gfilter = c.dataset.f; $$("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === c))); renderGlobe(); }));
+  renderGlobe();
+  new IntersectionObserver((es) => { gvis = es[0].isIntersecting; kickGlobe(); }, { rootMargin: "80px" }).observe(globe);
+
+
+  /* ───────── Chapter II: sideways dolly through the years ───────── */
+  const hz = $("#hz"), track = $("#hz-track"), cards = $$(".card", track), yearsEl = $("#hz-years"), ticks = $("#hz-ticks"), hzNow = $("#hz-now"), hzFill = $("#hz-fill");
+  let travel = 0, cardX = [];
+  function layoutHz() {
+    if (reduced) return;
+    track.style.transform = "translate3d(0,-50%,0)"; cards.forEach((c) => (c.style.transform = "none"));
+    travel = Math.max(0, track.scrollWidth - innerWidth);
+    hz.style.height = travel + innerHeight + "px";
+    cardX = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
+  }
+  // One giant year in the background: drifts at a third of the card speed, crossfades when the year changes.
+  const bigYear = $("#hz-year"); let bigText = "1993", swapT;
+  const bigFor = (c) => { const ys = c.dataset.label.match(/\d{4}/g); return ys ? ys[ys.length - 1] : c.dataset.label.toUpperCase(); };
+  function updateHz(top) {
+    if (reduced) return;
+    const vw = innerWidth, p = travel ? clamp01(-top / travel) : 0, x = -p * travel;
+    track.style.transform = `translate3d(${x.toFixed(1)}px,-50%,0)`;
+    ticks.style.backgroundPositionX = (x * 0.8).toFixed(1) + "px";
+    let best = 1e9, bi = 0;
+    cards.forEach((c, i) => {
+      const d = (cardX[i] + x - vw / 2) / (vw * 0.5), ad = Math.abs(d), dc = Math.max(-1.5, Math.min(1.5, d));
+      if (ad > 2.6) { c.style.opacity = "0"; return; }
+      c.style.transform = `translate3d(0, ${(+c.dataset.y || 0) * (1 - Math.min(ad, 1) * 0.4)}px, ${(-Math.min(ad, 1.6) * 280).toFixed(1)}px) rotateY(${(dc * 24).toFixed(2)}deg)`;
+      c.style.opacity = (1 - clamp01((ad - 0.55) * 0.85)).toFixed(3);
+      c.style.filter = ad > 0.6 ? `blur(${Math.min(5, (ad - 0.6) * 4.5).toFixed(2)}px) brightness(${(1 - clamp01((ad - 0.6) * 0.5)).toFixed(2)})` : "none";
+      if (ad < best) { best = ad; bi = i; }
+    });
+    hzNow.textContent = cards[bi].dataset.label; hzFill.style.width = (p * 100).toFixed(2) + "%";
+    yearsEl.style.transform = `translate3d(${((cardX[bi] + x - vw / 2) * 0.33).toFixed(1)}px,0,0)`;
+    const nb = bigFor(cards[bi]);
+    if (nb !== bigText) { bigText = nb; bigYear.classList.add("is-swap"); clearTimeout(swapT); swapT = setTimeout(() => { bigYear.textContent = bigText; bigYear.classList.remove("is-swap"); }, 230); }
+  }
+
+  /* ───────── Chapter III: Drift ───────── */
+  const ART = [
+    ["porcelain-turtle", "Porcelain turtle"], ["rainbow-glass-whale", "Rainbow glass whale"], ["anime-titanic", "Anime Titanic"], ["battle-armor-angel", "Battle armor angel"],
+    ["streetwear", "Streetwear"], ["varsity-cyborg", "Varsity cyborg"], ["dormant", "Dormant"], ["golden-gate", "Golden gate"],
+    ["robo-wok", "Robo wok"], ["freefall", "Freefall"], ["color-angel", "Color angel"], ["ukiyo-e-dog", "Ukiyo-e dog"],
+    ["w40k-lego", "W40K Lego"], ["robo-portrait", "Robo portrait"], ["buff-davinci", "Buff Da Vinci"], ["rainbow-glass-crab", "Rainbow glass crab"],
+    ["boxing-cat", "Boxing cat"], ["green-city", "Green city"], ["battle-sister", "Battle sister"], ["darth-punk", "Darth punk"],
+    ["steam-pirate", "Steam pirate"], ["army-dog", "Army dog"], ["copper", "Copper"],
+  ];
+  const src = (id) => `assets/art/${id}.webp`, pad = (n) => String(n).padStart(2, "0");
+  const drift = $("#drift");
+  const lanes = [["back", ART.slice(12).concat(ART.slice(0, 5)), 0.05, 0.12], ["mid", ART.slice(5, 17), 0.13, 0.05], ["front", ART.slice(0, 11), 0.28, -0.05]].map(([cls, list, sx, sy]) => {
+    const lane = document.createElement("div"); lane.className = "d-lane " + cls;
+    const html = list.map(([id, t]) => `<button type="button" class="d-card" data-id="${id}" aria-label="Open ${t}"${cls !== "front" ? ' tabindex="-1"' : ""}><img src="${src(id)}" alt="" loading="lazy">${cls === "front" ? '<span class="glare"></span>' : ""}</button>`).join("");
+    lane.innerHTML = `<div class="d-row">${html}${html.replace(/<button /g, '<button aria-hidden="true" tabindex="-1" ')}</div>`;
+    drift.appendChild(lane); return { el: lane, sx, sy };
+  });
+  drift.addEventListener("click", (e) => { const c = e.target.closest(".d-card"); if (c) openLb(ART.findIndex((a) => a[0] === c.dataset.id)); });
+  drift.addEventListener("pointermove", (e) => {
+    const c = e.target.closest(".front .d-card"); if (!c) return; const r = c.getBoundingClientRect();
+    const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+    c.style.setProperty("--ry", ((u - 0.5) * 16).toFixed(1) + "deg"); c.style.setProperty("--rx", ((0.5 - v) * 12).toFixed(1) + "deg");
+    c.style.setProperty("--mx", u * 100 + "%"); c.style.setProperty("--my", v * 100 + "%");
+  });
+  drift.addEventListener("pointerout", (e) => { const c = e.target.closest(".d-card"); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); } });
+
+  /* Lightbox */
+  const lb = $("#lb"); let lbI = 0;
+  function showLb(i) { lbI = (i + ART.length) % ART.length; const [id, t] = ART[lbI]; $("#lb-img").src = src(id); $("#lb-img").alt = t + ", by Shaun.AI"; $("#lb-title").textContent = t; $("#lb-count").textContent = `${pad(lbI + 1)} / ${pad(ART.length)}`; }
+  function openLb(i) { showLb(i); if (!lb.open) lb.showModal(); }
+  $("#lb-prev").onclick = () => showLb(lbI - 1); $("#lb-next").onclick = () => showLb(lbI + 1); $("#lb-close").onclick = () => lb.close();
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") showLb(lbI - 1); if (e.key === "ArrowRight") showLb(lbI + 1); });
+  $("#open-gallery").addEventListener("click", (e) => { e.preventDefault(); openLb(0); });
+
+  /* Finale: fit SAY HELLO, planet rises as you arrive */
+  const sayEl = $("#say"), sayParts = $$("span", sayEl);
+  function layoutSay() {
+    const pcs = getComputedStyle(sayEl.parentElement);
+    const W = Math.min(1160, sayEl.parentElement.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight));
+    if (innerWidth < 640) { sayEl.style.fontSize = ""; sayParts.forEach((s) => { s.style.display = "block"; fitTo(s, W); }); }
+    else { sayParts.forEach((s) => { s.style.display = ""; s.style.fontSize = ""; }); fitTo(sayEl, W * 0.96); }
+  }
+  const planet = $("#planet");
+
+  /* ───────── One scroll engine: chapters fly in from depth, blocks rise, numbers parallax ───────── */
+  const topbar = $("#topbar");
+  const chapters = $$("[data-chapter]"), rises = $$("[data-rise]"), pars = $$("[data-par]");
+  let cache = null;
+  function measure() {
+    [...chapters, ...rises, ...pars].forEach((el) => (el.style.transform = "none"));
+    const sy = scrollY, r = (el) => { const b = el.getBoundingClientRect(); return { top: b.top + sy, h: b.height }; };
+    cache = {
+      chapters: chapters.map((el) => ({ el, ...r(el) })), rises: rises.map((el) => ({ el, ...r(el) })), pars: pars.map((el) => ({ el, ...r(el), s: +el.dataset.par })),
+      hz: r(hz), drift: r(drift), planet: r(planet.parentElement), hero: r(hero),
+    };
+  }
+  let ticking = false;
+  function update() {
+    ticking = false; if (!cache) return; const sy = scrollY, vh = innerHeight;
+    topbar.classList.toggle("is-scrolled", sy > 40);
+    heroP = clamp01(sy / Math.max(1, cache.hero.h - vh)); kickHero();
+    updateHz(cache.hz.top - sy);
+    if (!reduced) {
+      for (const c of cache.chapters) {
+        const top = c.top - sy, t = ease(clamp01((vh - top) / (vh * 0.62))), out = clamp01((vh * 0.1 - top) / (vh * 0.55));
+        c.el.style.transform = `perspective(900px) translateZ(${(-(1 - t) * 340 + out * 160).toFixed(1)}px) rotateX(${((1 - t) * 30 - out * 8).toFixed(2)}deg)`;
+        c.el.style.filter = t < 0.999 || out > 0 ? `blur(${((1 - t) * 10 + out * 4).toFixed(2)}px)` : "none";
+        c.el.style.opacity = (Math.min(1, 0.08 + t) * (1 - out * 0.85)).toFixed(3);
+        c.el.style.setProperty("--ls", ((1 - t) * 0.22).toFixed(3) + "em");
+      }
+      for (const c of cache.rises) {
+        const t = ease(clamp01((vh - (c.top - sy)) / (vh * 0.45)));
+        c.el.style.transform = t >= 0.999 ? "none" : `perspective(1200px) translate3d(0, ${((1 - t) * 70).toFixed(1)}px, ${(-(1 - t) * 160).toFixed(1)}px) rotateX(${((1 - t) * 12).toFixed(2)}deg)`;
+        c.el.style.opacity = (0.12 + 0.88 * t).toFixed(3);
+      }
+      for (const c of cache.pars) c.el.style.transform = `translate3d(0, ${(-(c.top + c.h / 2 - sy - vh / 2) * c.s).toFixed(1)}px, 0)`;
+      const off = cache.drift.top + cache.drift.h / 2 - sy - vh / 2;
+      lanes.forEach((l) => (l.el.style.transform = `translate3d(${(off * l.sx).toFixed(1)}px, ${(off * l.sy).toFixed(1)}px, 0)`));
+      planet.style.setProperty("--py", ((1 - ease(clamp01((vh - (cache.planet.top - sy)) / (vh * 0.85)))) * 180).toFixed(1) + "px");
+    }
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", onScroll, { passive: true });
+
+  function layoutAll() { layoutHero(); layoutSay(); layoutHz(); makeDust(); measure(); update(); }
+  layoutAll(); document.fonts.ready.then(layoutAll);
+  let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { makeStars(); layoutAll(); drawStars(performance.now()); }, 140); });
+
+  /* Ambient loop: stars twinkle, dust drifts; only while visible */
+  let last = performance.now(), skyLast = 0, heroVis = true;
+  new IntersectionObserver((es) => (heroVis = es[0].isIntersecting)).observe(pin);
+  (function amb(t) {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (!document.hidden && !reduced) {
+      if (t - skyLast > 50) { drawStars(t); skyLast = t; }
+      if (heroVis) drawDust(t, dt);
+    }
+    requestAnimationFrame(amb);
+  })(last);
+  if (reduced) addEventListener("scroll", () => drawStars(0), { passive: true });
+
+  /* Nav: current chapter */
+  const navLinks = $$(".links a");
+  const secObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  ["about", "journey", "ai", "contact"].forEach((id) => secObs.observe(document.getElementById(id)));
+
+  /* Copy email */
+  $("#copy").addEventListener("click", () => {
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($("#mail")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say("Address selected. Press ⌘C / Ctrl+C to copy."); };
+    if (navigator.clipboard) navigator.clipboard.writeText("contact@heyshaun.fr").then(() => say("Copied contact@heyshaun.fr"), fallback); else fallback();
+  });
+})();
+</script>
