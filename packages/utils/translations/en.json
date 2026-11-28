@@ -82,7 +82,13 @@
     "skill.investment_desc": "Stocks, cryptos & ETFs",
     "skill.gaming": "Gaming",
     "skill.gaming_desc": "Built my own PC 🤓",
-    "chapter_title": "Who I am"
+    "chapter_title": "Who I am",
+    "globe_hint": "Drag to spin, hover a star.",
+    "filter_all": "All",
+    "stat_years": "Years at Apimo",
+    "stat_api": "API integrations built",
+    "stat_partners": "Partners mapped",
+    "stat_languages": "Languages spoken"
   },
   "timeline": {
     "tag": "Timeline",
