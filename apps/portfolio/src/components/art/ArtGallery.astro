@@ -85,10 +85,10 @@ const meta = `${t.art.count.replace("{n}", String(artworks.length))} · ${t.art.
       }
       items.forEach(function (item, n) {
         wall.appendChild(item);
-        if (n < 4) {
+        if (n < 3) {
           var img = item.querySelector("img");
           img.loading = "eager";
-          img.fetchPriority = "high";
+          if (n === 0) img.fetchPriority = "high";
         }
       });
     })();

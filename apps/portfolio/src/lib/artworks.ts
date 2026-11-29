@@ -91,21 +91,25 @@ async function build(): Promise<Artwork[]> {
       }
       const optimizedLightboxImage = await getImage(lbOptions);
 
-      // Squares are only 400px wide in the grid: add an 800px step before the 1600px lightbox file
-      const squareTwoX =
-        art.orientation === "square"
-          ? await getImage({ src: art.rawImage, format: "webp", quality: 80, width: 800 })
-          : null;
+      // In-between widths for the grid's srcset, so phones (one column, ~1.75-3x) and 2x desktops get a
+      // sharp file without pulling the 1600px lightbox one. Landscapes span two columns: one 1200px step.
+      const steps = (art.orientation === "landscape" ? [1200] : [720, 1080]).filter(
+        (w) => w > (optimizedGridImage.attributes.width ?? 0) && w < art.rawImage.width,
+      );
+      const extras = await Promise.all(
+        steps.map((width) => getImage({ src: art.rawImage, format: "webp", quality: 72, width })),
+      );
 
       const gridWidth = optimizedGridImage.attributes.width ?? art.rawImage.width;
       const gridHeight = optimizedGridImage.attributes.height ?? art.rawImage.height;
       const lbWidth = optimizedLightboxImage.attributes.width ?? art.rawImage.width;
       const lbHeight = optimizedLightboxImage.attributes.height ?? art.rawImage.height;
 
-      const candidates = [
+      const candidates: [string, number][] = [
         [optimizedGridImage.src, gridWidth],
-        ...(squareTwoX ? [[squareTwoX.src, squareTwoX.attributes.width ?? 800]] : []),
-        [optimizedLightboxImage.src, lbWidth],
+        ...extras.map((img, i): [string, number] => [img.src, Number(img.attributes.width ?? steps[i])]),
+        // The lightbox file doubles as the 2x candidate for the wide landscape cells only
+        ...(art.orientation === "landscape" ? [[optimizedLightboxImage.src, lbWidth] as [string, number]] : []),
       ];
 
       return {
