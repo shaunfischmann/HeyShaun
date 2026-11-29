@@ -96,6 +96,7 @@ const cards = events.map((event, i) => {
     cat: event.category === "Work" ? "work" : "life",
     catLabel: event.category === "Work" ? t.timeline.cat_work : t.timeline.cat_milestone,
     date: dateLabel(event.date, lang),
+    datetime: /^\d{4}-\d{2}$/.test(event.date) ? event.date : null,
     label: year,
     title: getTimelineText(event.titleKey),
     desc: getTimelineText(event.descKey),
@@ -145,7 +146,8 @@ const closingY = cardYOffset(cards.length, true);
                 )}
                 <div class="card-body">
                   <p class="card-date">
-                    {card.date} <span class="card-cat">{card.catLabel}</span>
+                    {card.datetime ? <time datetime={card.datetime}>{card.date}</time> : card.date}{" "}
+                    <span class="card-cat">{card.catLabel}</span>
                   </p>
                   <h3>{card.title}</h3>
                   {card.desc && <p class="card-desc">{card.desc}</p>}

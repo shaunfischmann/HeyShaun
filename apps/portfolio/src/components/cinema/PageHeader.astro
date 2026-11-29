@@ -1,17 +1,24 @@
 ---
-// Title card for the secondary pages (credits, legal notice): a back link, a Cormorant eyebrow,
-// a Notable title and an intro line — the homepage chapter cards, at rest.
+// Title card for the secondary pages (credits, legal notice, the Shaun.AI gallery): a back link, a
+// Cormorant eyebrow, a Notable title and an intro line — the homepage chapter cards, at rest.
 import { ArrowLeft } from "@lucide/astro";
 
 export interface Props {
   kicker: string;
   title: string;
+  /** Optional outlined suffix, e.g. ".AI" */
+  outline?: string;
   sub?: string;
+  /** Intro as trusted translation HTML (links), instead of `sub` */
+  subHtml?: string;
+  headingId?: string;
+  /** Short titles ("SHAUN.AI") take the homepage chapter-title size instead of the long-word one */
+  big?: boolean;
   backHref: string;
   backLabel: string;
 }
 
-const { kicker, title, sub, backHref, backLabel } = Astro.props;
+const { kicker, title, outline, sub, subHtml, headingId, big, backHref, backLabel } = Astro.props;
 ---
 
 <header class="page-header">
@@ -20,8 +27,11 @@ const { kicker, title, sub, backHref, backLabel } = Astro.props;
     <span>{backLabel}</span>
   </a>
   <p class="kicker">{kicker}</p>
-  <h1 class="page-title" data-chapter>{title}</h1>
-  {sub && <p class="sub">{sub}</p>}
+  <h1 class:list={["page-title", { big }]} id={headingId} data-chapter>
+    {title}{outline && <span class="o">{outline}</span>}
+  </h1>
+  {subHtml ? <p class="sub" set:html={subHtml} /> : sub && <p class="sub">{sub}</p>}
+  <slot />
 </header>
 
 <style>
@@ -94,6 +104,18 @@ const { kicker, title, sub, backHref, backLabel } = Astro.props;
     letter-spacing: 0;
     text-wrap: balance;
     transform-origin: 50% 60%;
+  }
+
+  /* Same size as the homepage chapter titles (Chapter.astro) */
+  .page-title.big {
+    font-size: clamp(44px, 10.5vw, 160px);
+    line-height: 0.82;
+    padding-bottom: 0.1em;
+  }
+
+  .page-title .o {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.012em) var(--cine-violet);
   }
 
   .sub {

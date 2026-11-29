@@ -20,7 +20,6 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
 
 <section id="hero" class="hero" aria-labelledby="hero-name" data-lang={lang}>
   <div class="hero-pin" id="hero-pin">
-    <h1 class="sr-only" id="hero-name">Shaun Fischmann</h1>
     <span class="sr-only">{t.hero.aria_portrait}</span>
 
     <!-- 3D opening titles: each layer sits at its own depth inside the rig -->
@@ -45,7 +44,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
               sizes={PORTRAIT_SIZES}
               width={light.width}
               height={light.height}
-              alt=""
+              alt={t.hero.aria_portrait}
               loading="lazy"
               fetchpriority="high"
               decoding="async"
@@ -57,7 +56,7 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
               sizes={PORTRAIT_SIZES}
               width={dark.width}
               height={dark.height}
-              alt=""
+              alt={t.hero.aria_portrait}
               loading="lazy"
               fetchpriority="high"
               decoding="async"
@@ -76,7 +75,9 @@ const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
     </div>
 
     <div class="billing" id="hero-billing">
-      <p class="tagline" set:html={tagline} />
+      <h1 class="tagline" id="hero-name">
+        <span class="sr-only">Shaun Fischmann, </span><Fragment set:html={tagline} />
+      </h1>
       <p class="sub" set:html={t.hero.subtitle} />
       <div class="cta">
         <a href="#contact" class="btn btn--primary" id="hero-contact-btn">

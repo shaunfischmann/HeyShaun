@@ -132,7 +132,8 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
       </div>
 
       <div class="globe-col" data-rise>
-        <div class="globe" id="globe" role="group" aria-label={t.about.heading}>
+        <h3 class="sr-only" id="skills-heading">{t.about.heading}</h3>
+        <div class="globe" id="globe" role="group" aria-labelledby="skills-heading">
           <div class="ring r1"></div>
           <div class="ring r2"></div>
           {
@@ -151,10 +152,14 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
                   data-cat={skill.category.toLowerCase()}
                   data-name={name}
                   data-desc={desc}
-                  aria-label={desc ? `${name}: ${desc}` : name}
                   style={style}
                 >
-                  {svg ? <span class="gn-icon" set:html={svg} /> : LucideIcon ? <LucideIcon size={22} /> : null}
+                  {svg ? (
+                    <span class="gn-icon" aria-hidden="true" set:html={svg} />
+                  ) : LucideIcon ? (
+                    <LucideIcon size={22} aria-hidden="true" />
+                  ) : null}
+                  <span class="sr-only">{desc ? `${name}: ${desc}` : name}</span>
                 </button>
               );
             })

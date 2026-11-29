@@ -3,7 +3,7 @@
     "title": "Shaun Fischmann — Partnership Manager & Développeur Web",
     "description": "Partnership Manager Technique & Dév Web Senior avec 12+ ans d'exp. en PropTech, CRMs & intégrations API. Basé en France, conception web et exploration de l'IA.",
     "gallery_title": "Shaun.AI — Galerie IA | Shaun Fischmann",
-    "gallery_description": "Galerie d'œuvres IA par Shaun.ai — AI-generated, human-curated content - Explorez des esthétiques surréalistes, des univers fantastiques, des concepts amusants."
+    "gallery_description": "Galerie d'œuvres IA par Shaun.AI, générées par IA et sélectionnées à la main : esthétiques surréalistes, univers fantastiques et concepts amusants."
   },
   "nav": {
     "home": "Accueil",
@@ -119,9 +119,10 @@
     "cat_milestone": "Étape"
   },
   "art": {
-    "tag": "AI-generated, human-curated content",
+    "tag": "Généré par IA, sélectionné à la main",
     "heading": "Shaun.AI",
     "sub": "Une collection d'œuvres générées avec des outils IA variés explorant des esthétiques surréalistes, des univers fantastiques et des concepts amusants. Suivez <a href=\"https://www.instagram.com/shaun.ai/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"insta-link\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z\"/></svg>@shaun.ai</a> pour en voir plus.",
+    "count": "{n} œuvres",
     "cta_more": "Explorer d'autres œuvres",
     "aria_view": "Voir l'image :",
     "aria_prev": "Image précédente",
@@ -140,7 +141,7 @@
     "credit_vfx": "Effets visuels",
     "credit_built": "Réalisé avec",
     "credit_built_value": "Astro, Cloudflare et un peu d’aide de l’IA",
-    "credit_location": "Tourné en décor naturel",
+    "credit_location": "Lieu de tournage",
     "credit_location_value": "Le sud de la France",
     "credits_link": "Crédits",
     "back_to_opening": "Retour au générique"
@@ -156,7 +157,7 @@
     "section_tools_title": "Outils & IA",
     "section_tools_desc": "<br />• <a href=\"https://antigravity.google/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Antigravity</a> — Environnement de développement et agent IA<br />• <strong>Gemini & Claude AI</strong> (Version gratuite) — Pair programming, architecture et traductions<br />• <a href=\"https://www.figma.com\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Figma</a>, <a href=\"https://www.canva.com\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Canva AI</a> & <a href=\"https://www.photopea.com\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Photopea</a> — Création du logo, retouches et assets visuels<br />• <a href=\"https://pages.cloudflare.com\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Cloudflare</a> — Hébergement & mesure d'audience sans cookies",
     "section_design_title": "Design & Inspiration",
-    "section_design_desc": "<br />• <a href=\"https://github.com/simeydotme/pokemon-cards-css\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Effets Cartes Holographiques</a> — Physique 3D et reflets par Simon Goellner<br />• <a href=\"https://codepen.io/goodkatz/pen/LYPGxQz\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Vagues SVG Animées</a> — Animation de vagues fluides par Daniel Angel<br />• <a href=\"https://github.com/emmabostian/developer-portfolios\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Developer Portfolios</a> — Inspirations de portfolios par Emma Bostian<br />• Et d'innombrables ressources dénichées sur le web, Instagram et YouTube ❤️"
+    "section_design_desc": "<br />• <a href=\"https://github.com/simeydotme/pokemon-cards-css\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Effets Cartes Holographiques</a> — Physique 3D et reflets par Simon Goellner<br />• <a href=\"https://github.com/emmabostian/developer-portfolios\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"legal-link\">Developer Portfolios</a> — Inspirations de portfolios par Emma Bostian<br />• Et d'innombrables ressources dénichées sur le web, Instagram et YouTube ❤️"
   },
   "legal_page": {
     "title": "Mentions Légales — Shaun Fischmann",

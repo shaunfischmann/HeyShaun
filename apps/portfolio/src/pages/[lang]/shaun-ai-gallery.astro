@@ -4,6 +4,7 @@ import Nav from "../../components/Nav.astro";
 import ArtGallery from "../../components/art/ArtGallery.astro";
 import Contact from "../../components/sections/Contact.astro";
 import { LANGS, getTranslations } from "../../i18n/utils";
+import { getArtworks } from "../../lib/artworks";
 import type { Lang } from "../../i18n/utils";
 
 export function getStaticPaths() {
@@ -12,6 +13,23 @@ export function getStaticPaths() {
 
 const { lang } = Astro.params as { lang: Lang };
 const t = getTranslations(lang);
+const SITE = "https://heyshaun.fr";
+const artworks = await getArtworks();
+// Every artwork as an ImageObject credited to Shaun (the Person node in BaseLayout)
+const gallerySchema = {
+  image: artworks.map((art) => ({
+    "@type": "ImageObject",
+    contentUrl: `${SITE}${art.lightboxSrc}`,
+    thumbnailUrl: `${SITE}${art.src}`,
+    name: art.title,
+    caption: art.alt[lang],
+    width: art.lbWidth,
+    height: art.lbHeight,
+    creator: { "@id": `${SITE}/#person` },
+    creditText: "Shaun.AI",
+    copyrightNotice: "© Shaun Fischmann",
+  })),
+};
 ---
 
 <BaseLayout
@@ -19,7 +37,9 @@ const t = getTranslations(lang);
   title={t.seo.gallery_title}
   description={t.seo.gallery_description}
   currentPath="/shaun-ai-gallery"
-  isGallery={true}
+  breadcrumb={lang === "fr" ? "Galerie IA" : "AI Gallery"}
+  pageType="ImageGallery"
+  pageSchema={gallerySchema}
 >
   <Nav lang={lang} isHomepage={false} currentPath="/shaun-ai-gallery" />
   <main id="main-content">

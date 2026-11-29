@@ -72,8 +72,8 @@ export default [
     name: "gallery page: the full grid and its lightbox still work",
     run: async ({ open, assert }) => {
       const { page } = await open("/en/shaun-ai-gallery/");
-      assert.equal(await page.$$eval("#art-grid .art-item", (i) => i.length), ART_COUNT);
-      await page.click("#art-grid .holo-card");
+      assert.equal(await page.$$eval("#art-grid .still", (i) => i.length), ART_COUNT);
+      await page.click("#art-grid .still-card");
       await page.waitForTimeout(400);
       assert.equal(await lightboxOpen(page), true);
     },

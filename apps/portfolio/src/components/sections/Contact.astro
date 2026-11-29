@@ -12,7 +12,7 @@ export interface Props {
 
 const { lang = "en" } = Astro.props;
 const t = Astro.props.t || getTranslations(lang);
-const contactEmail = import.meta.env.PUBLIC_CONTACT_TO_EMAIL;
+const contactEmail = import.meta.env.PUBLIC_CONTACT_TO_EMAIL || "contact@heyshaun.fr";
 
 const socials = [
   {
@@ -338,10 +338,21 @@ const sayParts = sayLines(t.contact.heading);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 4px 20px;
     margin: 40px 0 0;
     font-size: 13px;
     color: var(--color-text-faint);
+  }
+
+  @media (max-width: 37.5em) {
+    .legal {
+      column-gap: 16px;
+    }
+
+    .legal > span {
+      flex-basis: 100%;
+    }
   }
 
   /* 13px links get padding up to a 24px+ tap target */
