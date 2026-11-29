@@ -5,7 +5,7 @@
 // In-page helper: where a Notable title's letters really start and end. The font declares a deep
 // descent its capitals never use, so the element's box is not its ink. Text-node rects are the font's
 // content area, so content top + ascent is the baseline.
-function ink(el) {
+export function ink(el) {
   const cs = getComputedStyle(el);
   const ctx = document.createElement("canvas").getContext("2d");
   ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;

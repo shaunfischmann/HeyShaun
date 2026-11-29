@@ -20,14 +20,14 @@ Last updated: 2026-11-29
 
 Shaun bridges software engineering and partnerships in PropTech. After tens of thousands of commits and millions of lines of code at Apimo, he leads the integration lifecycle of its partner ecosystem (real estate portals, MLS, AI services and PropTech vendors) while staying hands-on with API architecture, full-stack development and technical specifications.
 
-Key figures shown on the site: 12+ years at Apimo, 60+ API integrations built, 600+ partners mapped.
+Key figures shown on the site: 12+ years at Apimo, 80+ API integrations built, 600+ partners mapped.
 
 Alongside engineering, he creates generative AI artworks and experimental short films as **Shaun.AI**.
 
 ## Skills (as listed on the site)
 
 - **Backend & data**: PHP (12+ years), Symfony, MySQL (schema modeling & optimization), Apache, Nginx
-- **APIs & PropTech**: REST APIs (60+ integrations), PropTech CRM architecture (real estate platforms), OpenAI API integration & prompt engineering
+- **APIs & PropTech**: REST APIs (80+ integrations), PropTech CRM architecture (real estate platforms), OpenAI API integration & prompt engineering
 - **Tools**: Git, GitHub, Postman, Asana, jQuery
 - **Web**: Astro (this website), HTML, CSS, JavaScript
 - **AI & creative**: AI art (generative prompting & diffusion), Gemini, Mistral AI, Claude, DaVinci Resolve, Adobe Creative Suite (Photoshop, Illustrator, Premiere Pro), photography (learning)

@@ -153,6 +153,9 @@ const sayParts = sayLines(t.contact.heading);
     display: block;
     width: max-content;
     margin-inline: auto;
+    /* Each stacked line is fitted to its own size and Notable's capitals overhang its 0.8 line box:
+       keep the overhang inside each line so SAY never sits on HELLO! */
+    padding-bottom: 0.1em;
   }
 
   .fin-sub {
