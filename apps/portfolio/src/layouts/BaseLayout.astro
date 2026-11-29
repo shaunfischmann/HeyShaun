@@ -4,6 +4,7 @@ import { Font } from "astro:assets";
 import type { Lang } from "../i18n/utils";
 import { getTranslations } from "../i18n/utils";
 import { getPortraits } from "../lib/portraits.ts";
+import { yearsAtApimo, withYears } from "../lib/facts.ts";
 
 import BackgroundCanvas from "../components/BackgroundCanvas.astro";
 
@@ -25,7 +26,8 @@ export interface Props {
 const {
   lang = "en",
   title = "Shaun Fischmann — Partnership Manager & Web Developer",
-  description = "Technical Partnership Manager and Senior Web Developer with 12+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.",
+  description:
+    rawDescription = "Technical Partnership Manager and Senior Web Developer with {years}+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.",
   image = "/og-image.jpg",
   currentPath = "/",
   breadcrumb,
@@ -33,6 +35,8 @@ const {
   pageSchema = {},
   noindex = false,
 } = Astro.props;
+const description = withYears(rawDescription);
+const years = yearsAtApimo();
 
 const SITE = "https://heyshaun.fr";
 const ogLocale = lang === "fr" ? "fr_FR" : "en_US";
@@ -69,8 +73,8 @@ const person = {
   familyName: "Fischmann",
   jobTitle: t.hero.title,
   description: fr
-    ? "Partnership Manager et développeur web senior chez Apimo depuis 2013 : plus de 12 ans d'expérience en PHP, CRM immobiliers, intégrations d'API REST, SQL, PropTech et IA générative. Crée aussi de l'art génératif sous le nom de Shaun.AI."
-    : "Partnership Manager and senior web developer at Apimo since 2013, with 12+ years of experience in PHP, real estate CRMs, REST API integrations, SQL, PropTech and generative AI. Also creates generative AI art as Shaun.AI.",
+    ? `Partnership Manager et développeur web senior chez Apimo depuis 2013 : plus de ${years} ans d'expérience en PHP, CRM immobiliers, intégrations d'API REST, SQL, PropTech et IA générative. Crée aussi de l'art génératif sous le nom de Shaun.AI.`
+    : `Partnership Manager and senior web developer at Apimo since 2013, with ${years}+ years of experience in PHP, real estate CRMs, REST API integrations, SQL, PropTech and generative AI. Also creates generative AI art as Shaun.AI.`,
   url: `${SITE}/`,
   image: `${SITE}${portrait.image.src}`,
   email: "contact@heyshaun.fr",

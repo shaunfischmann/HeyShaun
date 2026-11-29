@@ -66,7 +66,7 @@ export default [
       for (const path of ["/en/", "/fr/"]) {
         const { page } = await open(path);
         const labels = await page.$$eval("#about .stat-label", (ls) => ls.map((l) => l.textContent.trim()));
-        assert.equal(labels.length, 3, `${path}: ${labels.join(" | ")}`);
+        assert.equal(labels.length, 4, `${path}: ${labels.join(" | ")}`);
         assert.ok(!labels.some((l) => /language|langue/i.test(l)), labels.join(" | "));
       }
     },

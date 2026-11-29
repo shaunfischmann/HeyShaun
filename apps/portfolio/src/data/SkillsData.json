@@ -3,7 +3,7 @@
     "id": "php",
     "name": "PHP",
     "nameKey": "",
-    "desc": "12+ yrs experience",
+    "desc": "{years}+ yrs experience",
     "descKey": "skill.php_desc",
     "category": "Tech",
     "highlight": true,

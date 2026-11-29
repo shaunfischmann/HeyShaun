@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Shaun Fischmann — Partnership Manager & Développeur Web",
-    "description": "Partnership Manager Technique & Dév Web Senior avec 12+ ans d'exp. en PropTech, CRMs & intégrations API. Basé en France, conception web et exploration de l'IA.",
+    "description": "Partnership Manager Technique & Dév Web Senior avec {years}+ ans d'exp. en PropTech, CRMs & intégrations API. Basé en France, conception web et exploration de l'IA.",
     "gallery_title": "Shaun.AI — Galerie IA | Shaun Fischmann",
     "gallery_description": "Galerie d'œuvres IA par Shaun.AI, générées par IA et sélectionnées à la main : esthétiques surréalistes, univers fantastiques et concepts amusants."
   },
@@ -33,7 +33,7 @@
     "bio_heading": "Partnership Manager @",
     "bio_text": "Actuellement basé dans le <strong>sud de la France</strong>, je suis <strong>Responsable des Partenariats et Développeur</strong> chez Apimo, une plateforme CRM majeure de la PropTech. Chargé de superviser l’ensemble du cycle de vie des intégrations au sein de notre écosystème de partenaires, je collabore avec des portails immobiliers, des prestataires de services et des entreprises spécialisées dans l’IA, tout en continuant à piloter le <strong>développement full-stack</strong>, la conception d’API et les spécifications techniques. <br /><br /> J'ai acquis mes bases ici en tant que développeur web, avec <strong>des dizaines de milliers de commits</strong> et des millions de lignes de code. Ce socle technique me permet de faire le lien entre l’ingénierie et la croissance stratégique de l’entreprise. <br /><br /> Je suis d’une nature curieuse et toujours en quête de nouvelles expériences, un état d’esprit ancré dans mes <strong>origines multiculturelles</strong>, qui ont également fait de la <strong>maîtrise de plusieurs langues</strong> une seconde nature. En dehors de l’écran, cet amour de la découverte se manifeste dans mon intérêt pour les voyages, la gastronomie locale, les nouvelles technologies, le design et mon travail dans le domaine de l’<strong>art génératif basé sur l’IA</strong>.",
     "skill.php": "PHP",
-    "skill.php_desc": "12+ ans d'expérience backend",
+    "skill.php_desc": "{years}+ ans d'expérience backend",
     "skill.mysql": "MySQL",
     "skill.mysql_desc": "Modélisation & optimisation de schémas",
     "skill.symfony": "Symfony",
@@ -85,6 +85,7 @@
     "filter_all": "Tous",
     "stat_years": "Ans chez Apimo",
     "stat_api": "Intégrations API réalisées",
+    "stat_countries": "Pays couverts",
     "stat_partners": "Partenaires référencés"
   },
   "timeline": {

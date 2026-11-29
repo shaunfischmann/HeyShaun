@@ -1,8 +1,18 @@
-# Shaun Fischmann
+// /llms.txt: a plain-text summary of the site for LLM crawlers and answer engines (llmstxt.org).
+// Generated at build time so its figures (years, integrations, partners, artworks) always match the pages.
+import type { APIRoute } from "astro";
+import { getArtworks } from "../lib/artworks";
+import { API_INTEGRATIONS, PARTNERS, PARTNER_COUNTRIES, yearsAtApimo } from "../lib/facts.ts";
 
-> Partnership Manager and developer at Apimo (since 2013): 12+ years in PropTech, real estate CRMs, API integrations and web development. Based in the south of France. Creates generative AI art and short films as Shaun.AI.
+export const GET: APIRoute = async () => {
+  const artworks = await getArtworks();
+  const built = new Date().toISOString().slice(0, 10);
+  const years = yearsAtApimo();
+  const body = `# Shaun Fischmann
 
-Last updated: 2026-11-29
+> Partnership Manager and developer at Apimo (since 2013): ${years}+ years in PropTech, real estate CRMs, API integrations and web development. Based in the south of France. Creates generative AI art and short films as Shaun.AI.
+
+Last updated: ${built}
 
 ## Profile & Contact
 
@@ -20,14 +30,14 @@ Last updated: 2026-11-29
 
 Shaun bridges software engineering and partnerships in PropTech. After tens of thousands of commits and millions of lines of code at Apimo, he leads the integration lifecycle of its partner ecosystem (real estate portals, MLS, AI services and PropTech vendors) while staying hands-on with API architecture, full-stack development and technical specifications.
 
-Key figures shown on the site: 12+ years at Apimo, 80+ API integrations built, 600+ partners mapped.
+Key figures shown on the site: ${years}+ years at Apimo, ${API_INTEGRATIONS} API integrations built, ${PARTNERS} partners mapped, ${PARTNER_COUNTRIES} countries covered.
 
 Alongside engineering, he creates generative AI artworks and experimental short films as **Shaun.AI**.
 
 ## Skills (as listed on the site)
 
-- **Backend & data**: PHP (12+ years), Symfony, MySQL (schema modeling & optimization), Apache, Nginx
-- **APIs & PropTech**: REST APIs (80+ integrations), PropTech CRM architecture (real estate platforms), OpenAI API integration & prompt engineering
+- **Backend & data**: PHP (${years}+ years), Symfony, MySQL (schema modeling & optimization), Apache, Nginx
+- **APIs & PropTech**: REST APIs (${API_INTEGRATIONS} integrations), PropTech CRM architecture (real estate platforms), OpenAI API integration & prompt engineering
 - **Tools**: Git, GitHub, Postman, Asana, jQuery
 - **Web**: Astro (this website), HTML, CSS, JavaScript
 - **AI & creative**: AI art (generative prompting & diffusion), Gemini, Mistral AI, Claude, DaVinci Resolve, Adobe Creative Suite (Photoshop, Illustrator, Premiere Pro), photography (learning)
@@ -46,7 +56,7 @@ Alongside engineering, he creates generative AI artworks and experimental short 
 - **2024-02**: Competed in Runway's GEN:48 48-hour AI short film contest with *Burning Canyons*; also made *Beyond Dreams*.
 - **2024-06**: Commissioned by La Banque Postale for its I.Artistes Challenge, won by public vote; then a FOOH (fake out-of-home) online campaign featured on Brut.
 - **2026-08**: Built this multilingual portfolio with Astro and AI tools.
-- **2026-09**: Launched [apimo.heyshaun.fr](https://apimo.heyshaun.fr/), a constellation of Apimo's 600+ integrations (portals, MLS and PropTech tools) in six languages.
+- **2026-09**: Launched [apimo.heyshaun.fr](https://apimo.heyshaun.fr/), a constellation of Apimo's ${PARTNERS} integrations (portals, MLS and PropTech tools) in six languages.
 
 ## Site structure
 
@@ -61,7 +71,10 @@ The homepage is laid out like a short film:
 ## Pages
 
 - [Homepage (EN)](https://heyshaun.fr/en/) · [Accueil (FR)](https://heyshaun.fr/fr/)
-- [Shaun.AI gallery (EN)](https://heyshaun.fr/en/shaun-ai-gallery/) · [Galerie Shaun.AI (FR)](https://heyshaun.fr/fr/shaun-ai-gallery/): 34 curated AI artworks, each with a description, opening in a lightbox.
+- [Shaun.AI gallery (EN)](https://heyshaun.fr/en/shaun-ai-gallery/) · [Galerie Shaun.AI (FR)](https://heyshaun.fr/fr/shaun-ai-gallery/): ${artworks.length} curated AI artworks, each with a description, opening in a lightbox.
 - [Credits (EN)](https://heyshaun.fr/en/credits/) · [Crédits (FR)](https://heyshaun.fr/fr/credits/): open-source libraries, tools and design inspirations.
 - [Legal notice (EN)](https://heyshaun.fr/en/legal-notice/) · [Mentions légales (FR)](https://heyshaun.fr/fr/legal-notice/): publisher, hosting, privacy (cookie-free Cloudflare Web Analytics).
 - [Sitemap](https://heyshaun.fr/sitemap-index.xml)
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+};

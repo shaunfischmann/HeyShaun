@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Shaun Fischmann — Partnership Manager & Web Developer",
-    "description": "Technical Partnership Manager & Senior Web Dev with 12+ yrs in PropTech, CRMs & API integrations. Based in France, building scalable web apps & exploring AI.",
+    "description": "Technical Partnership Manager & Senior Web Dev with {years}+ yrs in PropTech, CRMs & API integrations. Based in France, building scalable web apps & exploring AI.",
     "gallery_title": "Shaun.AI — AI Gallery | Shaun Fischmann",
     "gallery_description": "AI art gallery by Shaun.ai — AI generated, human curated content - Explore surreal aesthetics, fantasy worlds and funny concepts."
   },
@@ -33,7 +33,7 @@
     "bio_heading": "Partnership Manager @",
     "bio_text": "Currently based in the <strong>south of France</strong>, I'm a <strong>Partnership Manager and Developer</strong> at Apimo, a leading PropTech CRM platform. Overseeing the entire integration lifecycle for our partner ecosystem, I collaborate with real estate portals, service providers, and AI companies while continuing to drive <strong>full-stack development</strong>, API design, and technical specification.<br /><br /> Having built my foundation here as a web developer, I've contributed <strong>tens of thousands of commits</strong> and millions of lines of code—a technical core that allows me to bridge the gap between engineering and strategic business growth.<br /><br /> I'm inherently curious and always eager to try new things, a mindset rooted in my <strong>multicultural background</strong>, which also made <strong>speaking multiple languages</strong> second nature. Off-screen, that love for discovery shows up in my interest in travel, local food scenes, new technologies, design, and my work with <strong>generative AI art</strong>.",
     "skill.php": "PHP",
-    "skill.php_desc": "12+ yrs backend experience",
+    "skill.php_desc": "{years}+ yrs backend experience",
     "skill.mysql": "MySQL",
     "skill.mysql_desc": "Schema modeling & optimization",
     "skill.symfony": "Symfony",
@@ -85,6 +85,7 @@
     "filter_all": "All",
     "stat_years": "Years at Apimo",
     "stat_api": "API integrations built",
+    "stat_countries": "Countries covered",
     "stat_partners": "Partners mapped"
   },
   "timeline": {

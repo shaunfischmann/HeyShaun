@@ -13,6 +13,7 @@ import {
 
 import skillsData from "../../data/SkillsData.json";
 import Chapter from "../cinema/Chapter.astro";
+import { API_INTEGRATIONS, PARTNERS, PARTNER_COUNTRIES, yearsAtApimo, withYears } from "../../lib/facts.ts";
 
 type Category = "Tech" | "Creative" | "Hobby";
 
@@ -55,7 +56,7 @@ const t = Astro.props.t || getTranslations(lang);
 const getSkillText = (key: string, fallback: string) => {
   if (!key) return fallback;
   const val = (t.about as Record<string, string>)[key];
-  return val !== undefined ? val : fallback;
+  return withYears(val !== undefined ? val : fallback);
 };
 
 // Import all SVGs as raw strings at build time to avoid browser mask refetch loops in animation
@@ -107,9 +108,10 @@ const filters = [
 ];
 
 const stats = [
-  { n: "12+", label: t.about.stat_years, speed: "0.06" },
-  { n: "80+", label: t.about.stat_api, speed: "-0.03" },
-  { n: "600+", label: t.about.stat_partners, speed: "0.09" },
+  { n: `${yearsAtApimo()}+`, label: t.about.stat_years, speed: "0.06" },
+  { n: API_INTEGRATIONS, label: t.about.stat_api, speed: "-0.03" },
+  { n: PARTNERS, label: t.about.stat_partners, speed: "0.09" },
+  { n: String(PARTNER_COUNTRIES), label: t.about.stat_countries, speed: "-0.05" },
 ];
 
 const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
@@ -416,7 +418,7 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
   /* ── Big numbers ── */
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
     margin-top: clamp(90px, 11vw, 150px);
     text-align: center;
@@ -428,7 +430,8 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
 
   .stat-n {
     display: block;
-    font: 400 clamp(54px, 8.5vw, 132px) / 0.85 var(--font-hero);
+    /* Four per row on desktop: "600+" is 2.9em wide, so 6.6vw (96px max) fits a quarter of the row */
+    font: 400 clamp(54px, 6.6vw, 96px) / 0.85 var(--font-hero);
     color: var(--cine-name);
   }
 
@@ -451,14 +454,14 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* 2×2 from tablets down: the widest figure ("600+") is 2.9em, so 11vw always fits half the row */
     .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: 56px;
     }
-  }
 
-  @media (max-width: 37.5em) {
-    .stats {
-      grid-template-columns: minmax(0, 1fr);
+    .stat-n {
+      font-size: clamp(44px, 11vw, 96px);
     }
   }
 </style>
