@@ -109,7 +109,7 @@ const filters = [
 const stats = [
   { n: "12+", label: t.about.stat_years, speed: "0.06" },
   { n: "60+", label: t.about.stat_api, speed: "-0.03" },
-  { n: "500+", label: t.about.stat_partners, speed: "0.09" },
+  { n: "600+", label: t.about.stat_partners, speed: "0.09" },
 ];
 
 const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
@@ -263,6 +263,8 @@ const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
 
   .globe {
     position: relative;
+    /* The icons' depth z-indexes (up to 100) must stay inside the globe, under the fixed menu */
+    isolation: isolate;
     width: min(100%, 560px);
     aspect-ratio: 1;
     margin-inline: auto;

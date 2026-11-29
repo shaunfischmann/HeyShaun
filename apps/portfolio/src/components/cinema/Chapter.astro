@@ -7,9 +7,11 @@ export interface Props {
   /** Optional outlined suffix, e.g. ".AI" */
   outline?: string;
   headingId: string;
+  /** Optional intro line under the title */
+  sub?: string;
 }
 
-const { kicker, title, outline, headingId } = Astro.props;
+const { kicker, title, outline, headingId, sub } = Astro.props;
 ---
 
 <header class="chapter">
@@ -17,6 +19,13 @@ const { kicker, title, outline, headingId } = Astro.props;
   <h2 id={headingId} class="ch-title" data-chapter>
     {title}{outline && <span class="o">{outline}</span>}
   </h2>
+  {
+    sub && (
+      <p class="ch-sub" data-rise>
+        {sub}
+      </p>
+    )
+  }
 </header>
 
 <style>
@@ -58,6 +67,20 @@ const { kicker, title, outline, headingId } = Astro.props;
     text-wrap: balance;
     transform-origin: 50% 60%;
     will-change: transform, filter, opacity;
+  }
+
+  /* The intro already separates the title from what follows: a tighter gap keeps it with its section */
+  .chapter:has(.ch-sub) {
+    padding-bottom: clamp(44px, 4.5vw, 64px);
+  }
+
+  .ch-sub {
+    max-width: 56ch;
+    margin: clamp(28px, 3vw, 44px) auto 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
   }
 
   .ch-title .o {

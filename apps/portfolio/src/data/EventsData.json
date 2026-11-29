@@ -95,7 +95,7 @@
     "descKey": "event_apimo_partners_desc",
     "tags": ["Partnerships", "Astro", "Cloudflare Workers", "i18n"],
     "image": "/src/assets/images/apimo-partners.jpg",
-    "imageAlt": "Apimo Partners: 500+ integrations orbiting one real estate CRM",
+    "imageAlt": "Apimo Partners: 600+ integrations orbiting one real estate CRM",
     "url": "https://apimo.heyshaun.fr/"
   }
 ]
