@@ -12,6 +12,8 @@ import {
 } from "@lucide/astro";
 
 import skillsData from "../../data/SkillsData.json";
+import Chapter from "../cinema/Chapter.astro";
+import { API_INTEGRATIONS, PARTNERS, PARTNER_COUNTRIES, yearsAtApimo, withYears } from "../../lib/facts.ts";
 
 type Category = "Tech" | "Creative" | "Hobby";
 
@@ -25,7 +27,6 @@ interface SkillItem {
   highlight?: boolean;
   svgIcon?: string;
   lucideIcon?: string;
-  color?: string;
 }
 
 const lucideIcons: Record<string, any> = {
@@ -40,7 +41,6 @@ const lucideIcons: Record<string, any> = {
   Building2,
 };
 
-const categories: Category[] = ["Tech", "Creative", "Hobby"];
 const skills = skillsData as SkillItem[];
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
@@ -53,16 +53,10 @@ export interface Props {
 const { lang = "en" } = Astro.props;
 const t = Astro.props.t || getTranslations(lang);
 
-const categoryLabels: Record<Category, string> = {
-  Tech: t.about.filter_tech || "Tech",
-  Creative: t.about.filter_creative || "Creative",
-  Hobby: t.about.filter_hobby || "Hobby",
-};
-
 const getSkillText = (key: string, fallback: string) => {
   if (!key) return fallback;
   const val = (t.about as Record<string, string>)[key];
-  return val !== undefined ? val : fallback;
+  return withYears(val !== undefined ? val : fallback);
 };
 
 // Import all SVGs as raw strings at build time to avoid browser mask refetch loops in animation
@@ -77,1121 +71,525 @@ function getSvgContent(iconPath?: string): string {
   const fileName = iconPath.split("/").pop();
   return svgRawFiles[`../../../public/icons/${fileName}`] || "";
 }
+
+// Hover tint: brand colours from @heyshaun/design-tokens, chapter accents for the Lucide ones
+const BRAND: Record<string, string> = {
+  php: "var(--brand-php)",
+  mysql: "var(--brand-mysql)",
+  git: "var(--brand-git)",
+  apache: "var(--brand-apache)",
+  nginx: "var(--brand-nginx)",
+  postman: "var(--brand-postman)",
+  jquery: "var(--brand-jquery)",
+  asana: "var(--brand-asana)",
+  davinci: "var(--brand-davinci)",
+  adobe: "var(--brand-adobe)",
+  html: "var(--brand-html)",
+  css: "var(--brand-css)",
+  javascript: "var(--brand-js-dark)",
+  gemini: "var(--brand-gemini)",
+  mistral: "var(--brand-mistral)",
+  claude: "var(--brand-claude)",
+  astro: "var(--brand-astro)",
+  api: "var(--cine-cyan)",
+  crm: "var(--cine-violet)",
+  ai: "var(--cine-pink)",
+  languages: "var(--cine-cyan)",
+};
+
+const nodeSize = (id: string) =>
+  ["php", "api", "crm", "ai"].includes(id) ? 58 : ["mysql", "symfony", "languages"].includes(id) ? 52 : 46;
+
+const filters = [
+  { id: "all", label: t.about.filter_all },
+  { id: "tech", label: t.about.filter_tech },
+  { id: "creative", label: t.about.filter_creative },
+  { id: "hobby", label: t.about.filter_hobby },
+];
+
+const stats = [
+  { n: `${yearsAtApimo()}+`, label: t.about.stat_years, speed: "0.06" },
+  { n: API_INTEGRATIONS, label: t.about.stat_api, speed: "-0.03" },
+  { n: PARTNERS, label: t.about.stat_partners, speed: "0.09" },
+  { n: String(PARTNER_COUNTRIES), label: t.about.stat_countries, speed: "-0.05" },
+];
+
+const globeHint = `${t.about.heading}. ${t.about.globe_hint}`;
 ---
 
-<section id="about" class="section" aria-labelledby="about-heading">
-  <div class="container">
-    <div class="about-header section-header">
-      <p class="section-tag" data-reveal>{t.about.tag}</p>
-      <h2 id="about-heading" class="section-title" data-reveal data-delay="1">
-        <span class="gradient-text">{t.about.heading}</span>
-      </h2>
-      <p class="section-sub" data-reveal data-delay="1">{t.about.sub}</p>
-    </div>
+<section id="about" aria-labelledby="about-heading">
+  <Chapter kicker={t.chapter.one} title={t.about.chapter_title} headingId="about-heading" />
 
-    <div class="about-layout">
-      <!-- Bio Card -->
-      <aside class="bio-card glass-card" data-reveal="slide-left" data-delay="2" aria-label="About Shaun">
-        <h3 class="bio-heading">{t.about.bio_heading}</h3>
-        <a
-          href="https://www.apimo.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="apimo-link"
-          aria-label="Apimo website"
-        >
-          <img src="/apimo-logo.svg" alt="Apimo logo" class="apimo-logo apimo-logo--color" width="60" height="20" />
-          <img
-            src="/apimo-logo-white.svg"
-            alt="Apimo logo"
-            class="apimo-logo apimo-logo--white"
-            width="60"
-            height="20"
-          />
-        </a>
-        <p class="bio-text" set:html={t.about.bio_text} />
-      </aside>
+  <div class="about-wrap">
+    <div class="about-grid">
+      <div class="about-copy" data-rise>
+        <h3 class="bio-head">
+          {t.about.bio_heading}
+          <a href="https://www.apimo.com" target="_blank" rel="noopener noreferrer" aria-label="Apimo website">
+            <img src="/apimo-logo.svg" alt="Apimo" class="apimo-logo apimo-logo--color" width="90" height="30" />
+            <img src="/apimo-logo-white.svg" alt="Apimo" class="apimo-logo apimo-logo--white" width="90" height="30" />
+          </a>
+        </h3>
+        <p class="bio" set:html={t.about.bio_text} />
+      </div>
 
-      <!-- 3D Constellation Cloud -->
-      <div class="constellation-wrapper" data-reveal data-delay="2">
-        <!-- Toggle Filter Bar -->
-        <div class="constellation-filters filter-group" role="group" aria-label="Filter skill constellation">
+      <div class="globe-col" data-rise>
+        <h3 class="sr-only" id="skills-heading">{t.about.heading}</h3>
+        <div class="globe" id="globe" role="group" aria-labelledby="skills-heading">
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
           {
-            categories.map((cat) => (
-              <button class="filter-btn" data-category={cat}>
-                {categoryLabels[cat]}
-              </button>
-            ))
+            skills.map((skill) => {
+              const name = getSkillText(skill.nameKey, skill.name);
+              const desc = getSkillText(skill.descKey, skill.desc);
+              const LucideIcon = skill.lucideIcon ? lucideIcons[skill.lucideIcon] : null;
+              const svg = getSvgContent(skill.svgIcon);
+              const style = [`--s:${nodeSize(skill.id)}px`, BRAND[skill.id] && `--brand:${BRAND[skill.id]}`]
+                .filter(Boolean)
+                .join(";");
+              return (
+                <button
+                  type="button"
+                  class="gn"
+                  data-cat={skill.category.toLowerCase()}
+                  data-name={name}
+                  data-desc={desc}
+                  style={style}
+                >
+                  {svg ? (
+                    <span class="gn-icon" aria-hidden="true" set:html={svg} />
+                  ) : LucideIcon ? (
+                    <LucideIcon size={22} aria-hidden="true" />
+                  ) : null}
+                  <span class="sr-only">{desc ? `${name}: ${desc}` : name}</span>
+                </button>
+              );
+            })
           }
         </div>
-
-        <!-- Transparent 3D Stage -->
-        <div class="constellation-stage" id="constellation-stage">
-          <!-- Organic Cosmic Nebula Cloud -->
-          <div class="constellation-nebula" aria-hidden="true">
-            <div class="gas-layer gas-1"></div>
-            <div class="gas-layer gas-2"></div>
-            <div class="gas-layer gas-core"></div>
-          </div>
-
-          <div class="sphere-cloud" id="sphere-cloud">
+        <div class="globe-ui">
+          <p class="globe-info" id="globe-info" aria-live="polite" data-default={globeHint}>{globeHint}</p>
+          <div class="chips" role="group" aria-label={t.about.heading}>
             {
-              skills.map((skill) => {
-                const LucideIcon = skill.lucideIcon ? lucideIcons[skill.lucideIcon] : null;
-                const skillName = getSkillText(skill.nameKey, skill.name);
-                const skillDesc = getSkillText(skill.descKey, skill.desc);
-                const svgContent = getSvgContent(skill.svgIcon);
-                return (
-                  <div
-                    class={`constellation-node cat-${skill.category.toLowerCase()}`}
-                    data-id={skill.id}
-                    data-category={skill.category}
-                    data-highlight={skill.highlight ? "true" : "false"}
-                  >
-                    <div class="node-bubble">
-                      {svgContent ? (
-                        <span
-                          class="skill-icon"
-                          data-color={skill.color}
-                          role="img"
-                          aria-label={skillName}
-                          set:html={svgContent}
-                        />
-                      ) : LucideIcon ? (
-                        <LucideIcon class="skill-lucide-icon" size={24} aria-label={skillName} />
-                      ) : null}
-                    </div>
-
-                    <div class="node-tooltip">
-                      <span class="tooltip-title">
-                        {skillName}
-                      </span>
-                      <span class="tooltip-desc">
-                        {skillDesc}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })
+              filters.map((f) => (
+                <button type="button" class="chip" data-filter={f.id} aria-pressed={f.id === "all" ? "true" : "false"}>
+                  {f.label}
+                </button>
+              ))
             }
           </div>
         </div>
       </div>
     </div>
+
+    <div class="stats">
+      {
+        stats.map((s) => (
+          <div class="stat" data-par={s.speed}>
+            <span class="stat-n">{s.n}</span>
+            <span class="stat-label">{s.label}</span>
+          </div>
+        ))
+      }
+    </div>
   </div>
 </section>
 
 <style>
-  #about {
-    overflow-x: clip;
+  .about-wrap {
+    max-width: calc(1240px + 2 * clamp(16px, 4vw, 40px));
+    margin-inline: auto;
+    padding-left: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
+    padding-bottom: clamp(72px, 9vw, 128px);
   }
 
-  /* ── About me / Bio ── */
-  .about-layout {
+  .about-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    row-gap: 2rem;
-    margin-top: clamp(1.5rem, 3vw, 2rem);
-    align-items: start;
-
-    @media (--md) {
-      grid-template-columns: 0.75fr 1fr;
-      gap: clamp(1.5rem, 2rem, 2.5rem);
-    }
-  }
-
-  .bio-card {
-    padding: clamp(1.5rem, 3vw, 2rem) clamp(1.25rem, 2.5vw, 1.75rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    position: static;
-    z-index: 1;
-
-    @media (--md) {
-      position: sticky;
-      top: 2rem;
-    }
-  }
-
-  .bio-heading {
-    font-family: var(--font-heading);
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
-    font-weight: 600;
-    color: var(--color-text);
-    line-height: 1.3;
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
     align-items: center;
-    gap: 0.6rem;
+  }
+
+  .about-copy {
+    min-width: 0;
+  }
+
+  .bio-head {
+    display: flex;
+    align-items: baseline;
     flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 22px;
+    font: 600 clamp(22px, 2.2vw, 28px) / 1.2 var(--font-body);
+    letter-spacing: -0.015em;
+    color: var(--color-text);
   }
 
-  .apimo-link {
-    display: inline-flex;
-    align-items: center;
+  .bio-head a {
+    display: block;
+    line-height: 0;
   }
 
+  /* The wordmark's letters fill the top 40 of its 67 units (the rest is the "p" descender): drop the
+     image below the baseline until those letters, not the image box, are centred on the capitals */
   .apimo-logo {
-    display: block;
-    object-fit: contain;
-    height: clamp(32px, 5vw, 40px);
+    height: 1.3em;
     width: auto;
-    vertical-align: middle;
+    margin-bottom: calc(0.364em - 1.3em * 47 / 67); /* Inter's caps are 0.727em: for browsers without cap */
+    margin-bottom: calc(0.5cap - 1.3em * 47 / 67);
   }
 
-  /* Dark / light logo switching */
-  .apimo-logo--color {
-    display: block;
-  }
-  .apimo-logo--white {
+  :global([data-theme="dark"]) .apimo-logo--color,
+  :global([data-theme="light"]) .apimo-logo--white {
     display: none;
-  }
-  :global([data-theme="dark"]) .apimo-logo--color {
-    display: none;
-  }
-  :global([data-theme="dark"]) .apimo-logo--white {
-    display: block;
   }
 
-  .bio-text {
-    font-family: var(--font-body);
-    font-size: clamp(0.85rem, 1.2vw, 0.9rem);
+  .bio {
+    max-width: 60ch;
+    margin: 0;
     color: var(--color-text-muted);
-    line-height: 1.75;
+    font-size: 16.5px;
+    line-height: 1.7;
   }
 
-  .bio-text :global(strong) {
+  .bio :global(strong) {
     color: var(--color-text);
     font-weight: 600;
   }
 
-  /* ── Filters & Stage ── */
-  .constellation-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    max-width: 100%;
+  /* ── 3D skill globe ── */
+  .globe-col {
+    min-width: 0;
   }
 
-  .constellation-filters {
-    place-content: center;
-    z-index: 5;
-  }
-
-  /* ── Fully Transparent 3D Stage ── */
-  .constellation-stage {
+  .globe {
     position: relative;
-    width: 100%;
-    height: 380px;
-    overflow: visible;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    touch-action: none;
-    cursor: grab;
-    /* Ensures children with z-index are stacked relative to the stage */
+    /* The icons' depth z-indexes (up to 100) must stay inside the globe, under the fixed menu */
     isolation: isolate;
-
-    @media (--md) {
-      height: 500px;
-    }
+    width: min(100%, 560px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .constellation-stage.dragging {
+  .globe.is-dragging {
     cursor: grabbing;
   }
 
-  /* ── Cosmic Nebula Wrapper ── */
-  .constellation-nebula {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: clamp(340px, 55vw, 680px);
-    height: clamp(260px, 42vw, 500px);
-    pointer-events: none;
-    z-index: -1;
-    filter: blur(35px);
-    opacity: 0.65;
-  }
-
-  :root[data-theme="dark"] .constellation-nebula {
-    opacity: 0.5; /* Slightly softer in dark mode to keep canvas stars visible */
-  }
-
-  /* ── Shared Gas Layer Base ── */
-  .gas-layer {
-    position: absolute;
-    inset: 0;
-    border-radius: 40% 60% 70% 30% / 50% 30% 70% 50%;
-    mix-blend-mode: screen;
-  }
-
-  :root[data-theme="light"] .gas-layer {
-    mix-blend-mode: multiply;
-  }
-
-  /* ── Primary Gas Swirl (Violet/Primary Tint) ── */
-  .gas-1 {
-    background: radial-gradient(
-      ellipse at 40% 40%,
-      var(--color-primary, #6366f1) 0%,
-      rgba(99, 102, 241, 0.4) 40%,
-      transparent 75%
-    );
-    animation: nebulaDrift1 22s ease-in-out infinite alternate;
-  }
-
-  /* ── Secondary Gas Swirl (Cyan/Teal/Secondary Tint) ── */
-  .gas-2 {
-    inset: -10%;
-    border-radius: 60% 40% 30% 70% / 40% 60% 40% 60%;
-    background: radial-gradient(
-      ellipse at 65% 60%,
-      var(--color-secondary, #06b6d4) 0%,
-      rgba(14, 165, 233, 0.3) 45%,
-      transparent 80%
-    );
-    animation: nebulaDrift2 28s ease-in-out infinite alternate;
-  }
-
-  /* ── Dense Gas Core (Warm Glow Center) ── */
-  .gas-core {
-    inset: 15%;
-    border-radius: 50%;
-    filter: blur(22px);
-    background: radial-gradient(
-      circle at 50% 50%,
-      rgba(244, 114, 182, 0.45) 0%,
-      rgba(168, 85, 247, 0.25) 50%,
-      transparent 80%
-    );
-    animation: corePulse 12s ease-in-out infinite alternate;
-  }
-
-  /* ── Slow Cosmic Morphing Animations ── */
-  @keyframes nebulaDrift1 {
-    0% {
-      transform: rotate(0deg) scale(0.95) translate(0, 0);
-      border-radius: 40% 60% 70% 30% / 50% 30% 70% 50%;
-    }
-    50% {
-      transform: rotate(180deg) scale(1.08) translate(15px, -10px);
-      border-radius: 60% 40% 40% 60% / 30% 60% 40% 70%;
-    }
-    100% {
-      transform: rotate(360deg) scale(0.98) translate(-10px, 12px);
-      border-radius: 40% 60% 70% 30% / 50% 30% 70% 50%;
-    }
-  }
-
-  @keyframes nebulaDrift2 {
-    0% {
-      transform: rotate(360deg) scale(1.05) translate(0, 0);
-    }
-    50% {
-      transform: rotate(180deg) scale(0.92) translate(-20px, 15px);
-    }
-    100% {
-      transform: rotate(0deg) scale(1.05) translate(10px, -15px);
-    }
-  }
-
-  @keyframes corePulse {
-    0% {
-      opacity: 0.4;
-      transform: scale(0.88);
-    }
-    100% {
-      opacity: 0.7;
-      transform: scale(1.12);
-    }
-  }
-
-  /* ── Performance guards for nebula ── */
-
-  /* Mobile: disable the 3 concurrent keyframe animations + mix-blend-mode. */
-  @media (--mobile-only) {
-    .constellation-nebula {
-      display: none;
-    }
-  }
-
-  /* Stop all nebula animation for users who prefer reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .gas-1,
-    .gas-2,
-    .gas-core {
-      animation: none !important;
-    }
-  }
-
-  .sphere-cloud {
-    position: relative;
-    width: 0;
-    height: 0;
-    z-index: 1;
-  }
-
-  /* ── Nodes in 3D Space ── */
-  .constellation-node {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-
-  .constellation-node.hidden {
-    display: none !important;
-    opacity: 0;
-  }
-
-  /* ── Transition state when switching filters ── */
-  .constellation-node.animating-out {
-    animation: disappearIn 300ms ease-out forwards;
-  }
-
-  @keyframes disappearIn {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /* ── Re-entry animation on .node-bubble (inner element, no rAF conflict) ── */
-  .constellation-node.appearing-in .node-bubble {
-    animation: bubbleAppear 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  @keyframes bubbleAppear {
-    0% {
-      opacity: 0;
-      transform: scale(0.15);
-    }
-    60% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* ── Node Icon Bubble ── */
-  .node-bubble {
-    width: 3.5rem;
-    height: 3.5rem;
-    margin-left: -1.75rem;
-    margin-top: -1.75rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-text);
-    cursor: pointer;
-    position: relative;
-    box-shadow: var(--neu-shadow-outset);
-    background: var(--color-surface);
-
-    /* Only animate on hover, not every frame */
-    transition:
-      transform var(--transition-spring),
-      box-shadow var(--transition-fast);
-  }
-
-  /* Gradient Ring Container via Pseudo-Element */
-  .node-bubble::before {
+  .globe::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 14%;
     border-radius: 50%;
-    padding: 1px;
-    border: 1px solid transparent;
-
-    background-image:
-      linear-gradient(var(--color-surface), var(--color-surface)),
-      conic-gradient(from 0deg, var(--color-border), var(--color-border-hover), var(--color-border));
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
-
     pointer-events: none;
-    z-index: 0;
-
-    transition: opacity var(--transition-fast);
+    background:
+      radial-gradient(closest-side, var(--cine-glow-v), transparent 75%),
+      radial-gradient(closest-side at 65% 38%, var(--cine-glow-c), transparent);
   }
 
-  /* Ensure child icon stays above the pseudo-element ring */
-  .node-bubble > * {
-    position: relative;
-    z-index: 1;
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    border: 1px solid var(--cine-line);
+    pointer-events: none;
   }
 
-  .node-bubble:hover {
-    transform: scale(1.22);
+  .r1 {
+    width: 96%;
+    height: 30%;
+    transform: translate(-50%, -50%) rotate(-14deg);
   }
 
-  .constellation-node.focused .node-bubble {
-    transform: scale(1.35);
-    background: var(--color-surface-hover);
+  .r2 {
+    width: 78%;
+    height: 78%;
+    transform: translate(-50%, -50%);
+    border-style: dashed;
+    opacity: 0.6;
   }
 
-  /* ── Gradient Hover State ── */
-  .constellation-node:hover .node-bubble::before,
-  .constellation-node.focused .node-bubble::before {
-    background-image:
-      linear-gradient(var(--color-surface-hover), var(--color-surface-hover)),
-      conic-gradient(
-        from 0deg,
-        var(--color-primary),
-        var(--color-secondary),
-        #e17055,
-        var(--pastel-lavender),
-        var(--color-primary)
-      );
-  }
-
-  .constellation-node:hover .node-bubble,
-  .constellation-node.focused .node-bubble {
-    box-shadow:
-      0 0 28px var(--glow-primary),
-      0 0 14px var(--glow-secondary),
-      var(--neu-hover-outset);
-  }
-
-  /* Ensure focused node remains on top of tooltips/nodes */
-  .constellation-node.focused {
-    z-index: 1000 !important;
-  }
-
-  /* ── SVG Icon ── */
-  .skill-icon {
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .gn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--s);
+    height: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--cine-line-2);
+    background: var(--color-surface);
     color: var(--color-text);
-    transition: color var(--transition-fast);
+    cursor: pointer;
+    box-shadow:
+      0 10px 26px -12px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    will-change: transform, opacity, filter;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
   }
 
-  .skill-icon :global(svg) {
+  .gn :global(svg) {
+    width: 46%;
+    height: 46%;
+  }
+
+  .gn-icon {
+    display: grid;
+    place-items: center;
     width: 100%;
     height: 100%;
-    fill: currentColor;
-    display: block;
   }
 
-  /* ── Custom icon styles ── */
-
-  /* PHP */
-  .constellation-node[data-id="php"] .skill-icon {
-    width: 32px;
-    height: 32px;
-  }
-  .constellation-node[data-id="php"]:hover .skill-icon,
-  .constellation-node[data-id="php"].focused .skill-icon {
-    color: var(--brand-php);
-  }
-  /* Mysql */
-  .constellation-node[data-id="mysql"] .skill-icon {
-    width: 32px;
-    height: 32px;
-  }
-  .constellation-node[data-id="mysql"]:hover .skill-icon,
-  .constellation-node[data-id="mysql"].focused .skill-icon {
-    color: var(--brand-mysql);
-  }
-  /* Symfony */
-  :root:not([data-theme="dark"]) .constellation-node[data-id="symfony"]:hover .skill-icon,
-  :root:not([data-theme="dark"]) .constellation-node[data-id="symfony"].focused .skill-icon {
-    color: var(--brand-symfony-light);
-  }
-  :root[data-theme="dark"] .constellation-node[data-id="symfony"]:hover .skill-icon,
-  :root[data-theme="dark"] .constellation-node[data-id="symfony"].focused .skill-icon {
-    color: var(--brand-symfony-dark);
-  }
-  /* Git */
-  .constellation-node[data-id="git"]:hover .skill-icon,
-  .constellation-node[data-id="git"].focused .skill-icon {
-    color: var(--brand-git);
-  }
-  /* GitHub */
-  .constellation-node[data-id="github"] .skill-icon {
-    width: 30px;
-    height: 30px;
-  }
-  .constellation-node[data-id="github"]:hover .skill-icon,
-  .constellation-node[data-id="github"].focused .skill-icon {
-    color: var(--brand-github);
-  }
-  /* Apache */
-  .constellation-node[data-id="apache"]:hover .skill-icon,
-  .constellation-node[data-id="apache"].focused .skill-icon {
-    color: var(--brand-apache);
-  }
-  /* Nginx */
-  .constellation-node[data-id="nginx"]:hover .skill-icon,
-  .constellation-node[data-id="nginx"].focused .skill-icon {
-    color: var(--brand-nginx);
-  }
-  /* Postman */
-  .constellation-node[data-id="postman"] .skill-icon {
-    width: 30px;
-    height: 30px;
-  }
-  .constellation-node[data-id="postman"]:hover .skill-icon,
-  .constellation-node[data-id="postman"].focused .skill-icon {
-    color: var(--brand-postman);
-  }
-  /* Jquery */
-  .constellation-node[data-id="jquery"]:hover .skill-icon,
-  .constellation-node[data-id="jquery"].focused .skill-icon {
-    color: var(--brand-jquery);
-  }
-  /* Asana */
-  .constellation-node[data-id="asana"]:hover .skill-icon,
-  .constellation-node[data-id="asana"].focused .skill-icon {
-    color: var(--brand-asana);
-  }
-  /* Openai */
-  :root:not([data-theme="dark"]) .constellation-node[data-id="openai"]:hover .skill-icon,
-  :root:not([data-theme="dark"]) .constellation-node[data-id="openai"].focused .skill-icon {
-    color: var(--brand-openai-light);
-  }
-  :root[data-theme="dark"] .constellation-node[data-id="openai"]:hover .skill-icon,
-  :root[data-theme="dark"] .constellation-node[data-id="openai"].focused .skill-icon {
-    color: var(--brand-openai-dark);
-  }
-  /* DaVinci Resolve */
-  .constellation-node[data-id="davinci"]:hover .skill-icon,
-  .constellation-node[data-id="davinci"].focused .skill-icon {
-    color: var(--brand-davinci);
-  }
-  /* Adobe Creative Suite */
-  .constellation-node[data-id="adobe"]:hover .skill-icon,
-  .constellation-node[data-id="adobe"].focused .skill-icon {
-    color: var(--brand-adobe);
-  }
-  /* HTML */
-  .constellation-node[data-id="html"]:hover .skill-icon,
-  .constellation-node[data-id="html"].focused .skill-icon {
-    color: var(--brand-html);
-  }
-  /* CSS */
-  .constellation-node[data-id="css"]:hover .skill-icon,
-  .constellation-node[data-id="css"].focused .skill-icon {
-    color: var(--brand-css);
-  }
-  /* Javascript */
-  :root[data-theme="light"] .constellation-node[data-id="javascript"]:hover .skill-icon,
-  :root[data-theme="light"] .constellation-node[data-id="javascript"].focused .skill-icon {
-    color: #000000;
-  }
-  :root[data-theme="dark"] .constellation-node[data-id="javascript"]:hover .skill-icon,
-  :root[data-theme="dark"] .constellation-node[data-id="javascript"].focused .skill-icon {
-    color: var(--brand-js-dark);
-  }
-  /* Gemini */
-  .constellation-node[data-id="gemini"]:hover .skill-icon,
-  .constellation-node[data-id="gemini"].focused .skill-icon {
-    color: var(--brand-gemini);
-  }
-  /* Mistral */
-  .constellation-node[data-id="mistral"]:hover .skill-icon,
-  .constellation-node[data-id="mistral"].focused .skill-icon {
-    color: var(--brand-mistral);
-  }
-  /* Claude */
-  .constellation-node[data-id="claude"]:hover .skill-icon,
-  .constellation-node[data-id="claude"].focused .skill-icon {
-    color: var(--brand-claude);
-  }
-  /* Astro */
-  .constellation-node[data-id="astro"]:hover .skill-icon,
-  .constellation-node[data-id="astro"].focused .skill-icon {
-    color: var(--brand-astro);
+  .gn:hover,
+  .gn:focus-visible {
+    color: var(--brand, var(--color-text));
+    border-color: var(--brand, var(--color-text));
+    outline: none;
   }
 
-  /* ── Tooltip ── */
-  .node-tooltip {
-    position: absolute;
-    bottom: calc(100% + 40px);
-    margin-left: 0;
-    transform: translateX(-50%) translateY(8px) scale(0.9);
+  .globe-ui {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .globe-info {
+    margin: 0;
+    min-height: 26px;
     text-align: center;
-    white-space: nowrap;
-    padding: 0.5rem 0.9rem;
-    border-radius: var(--radius-sm);
-    background: var(--glass-bg-strong);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity var(--transition-fast),
-      transform var(--transition-spring),
-      margin-left var(--transition-spring);
-    z-index: 100;
-
-    @media (--mobile-only) {
-      white-space: normal;
-      width: max-content;
-      max-width: min(220px, calc(100vw - 2rem));
-    }
-  }
-
-  /* Hidden when the tooltip has been nudged to stay in-viewport — the arrow
-     is a pseudo-element and can't be JS-shifted, so it would otherwise point
-     at the wrong spot. */
-  .node-tooltip.tt-shifted::after {
-    opacity: 0;
-  }
-
-  .node-tooltip::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 5px;
-    border-style: solid;
-    border-color: var(--glass-bg-strong) transparent transparent transparent;
-  }
-
-  .tooltip-title {
-    font-family: var(--font-heading);
-    font-size: 0.825rem;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .tooltip-desc {
-    font-family: var(--font-heading);
-    font-size: 0.7rem;
+    font-size: 14px;
     color: var(--color-text-muted);
-    margin-top: 2px;
   }
 
-  .constellation-node:hover .node-tooltip,
-  .constellation-node.focused .node-tooltip {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-12px) scale(1);
+  .globe-info :global(b) {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .chip {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--cine-line-2);
+    background: var(--cine-surface);
+    font: 500 12px / 1 var(--font-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-faint);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--cine-bg);
+    border-color: var(--color-text);
+  }
+
+  .chip:focus-visible {
+    outline: 2px solid var(--cine-cyan);
+    outline-offset: 3px;
+  }
+
+  /* ── Big numbers ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: clamp(90px, 11vw, 150px);
+    text-align: center;
+  }
+
+  .stat {
+    will-change: transform;
+  }
+
+  .stat-n {
+    display: block;
+    /* Four per row on desktop: "600+" is 2.9em wide, so 6.6vw (96px max) fits a quarter of the row */
+    font: 400 clamp(54px, 6.6vw, 96px) / 0.85 var(--font-hero);
+    color: var(--cine-name);
+  }
+
+  .stat:nth-child(even) .stat-n {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.012em) var(--cine-violet);
+  }
+
+  .stat-label {
+    display: block;
+    margin-top: 16px;
+    font: 500 11px / 1.5 var(--font-body);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  @media (max-width: 56.25em) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 2×2 from tablets down: the widest figure ("600+") is 2.9em, so 11vw always fits half the row */
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 56px;
+    }
+
+    .stat-n {
+      font-size: clamp(44px, 11vw, 96px);
+    }
   }
 </style>
 
 <script>
-  const stage = document.getElementById("constellation-stage");
-  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".filter-btn"));
+  import { fibonacciSphere, projectNode, screenScale } from "../../scripts/cinema/globe.ts";
+  import { reducedMotion } from "../../scripts/cinema/engine.ts";
 
-  let activeCategory: string | null = null;
-  let activeFocusedNode: HTMLElement | null = null;
-  let hoveredNode: HTMLElement | null = null;
+  const globe = document.getElementById("globe");
+  const info = document.getElementById("globe-info");
 
-  // Keeps a node's tooltip from spilling past the left/right edge of the
-  // viewport — the sphere layout can place nodes near the stage edges,
-  // where a centered tooltip would otherwise overflow (especially on mobile).
-  function clampTooltipToViewport(node: HTMLElement) {
-    const tooltip = node.querySelector<HTMLElement>(".node-tooltip");
-    if (!tooltip) return;
-    tooltip.style.marginLeft = "0px";
-    tooltip.classList.remove("tt-shifted");
-    const rect = tooltip.getBoundingClientRect();
-    const margin = 20;
-    let shift = 0;
-    if (rect.left < margin) {
-      shift = margin - rect.left;
-    } else if (rect.right > window.innerWidth - margin) {
-      shift = window.innerWidth - margin - rect.right;
+  if (globe && info) {
+    const nodes = Array.from(globe.querySelectorAll<HTMLButtonElement>(".gn"));
+    const points = fibonacciSphere(nodes.length);
+    const sizes = nodes.map((n) => parseFloat(n.style.getPropertyValue("--s")) || 46);
+    const defaultInfo = info.dataset.default || "";
+
+    let ay = 0.6;
+    let ax = -0.32;
+    let spin = 0;
+    let hovering = false;
+    let visible = false;
+    let filter = "all";
+    let raf = 0;
+    let last = 0;
+    let drag: { x: number; y: number; ay: number; ax: number; moved: boolean; id: number } | null = null;
+
+    function render() {
+      const width = globe!.clientWidth;
+      const R = width * 0.37;
+      // Star sizes are designed for the 560px desktop globe; shrink them with smaller globes
+      const sizeFactor = Math.min(1, width / 560);
+      nodes.forEach((node, i) => {
+        const p = projectNode(points[i], ay, ax, R);
+        const dim = filter !== "all" && node.dataset.cat !== filter ? 0.12 : 1;
+        node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) scale(${screenScale(p.scale, sizeFactor, sizes[i]).toFixed(3)})`;
+        node.style.zIndex = String(Math.round(p.depth * 100));
+        node.style.opacity = (p.opacity * dim).toFixed(3);
+        node.style.filter = p.blur > 0 ? `blur(${p.blur.toFixed(1)}px)` : "none";
+      });
     }
-    if (shift !== 0) {
-      tooltip.style.marginLeft = `${shift.toFixed(1)}px`;
-      tooltip.classList.add("tt-shifted");
+
+    function frame(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      const goal = hovering || reducedMotion ? 0 : 0.2;
+      if (!drag) {
+        spin += (goal - spin) * Math.min(1, dt * 1.6);
+        ay += spin * dt;
+      }
+      render();
+      // Nothing left to animate (hovered, or reduced motion): stop until something kicks the loop again
+      const settled = !drag && goal === 0 && Math.abs(spin) < 0.003; // < 0.2°/s: invisible, snap to rest
+      if (settled) spin = 0;
+      raf = visible && !document.hidden && !settled ? requestAnimationFrame(frame) : 0;
     }
-  }
 
-  function resetTooltipShift(node: HTMLElement) {
-    const tooltip = node.querySelector<HTMLElement>(".node-tooltip");
-    if (!tooltip) return;
-    tooltip.style.marginLeft = "0px";
-    tooltip.classList.remove("tt-shifted");
-  }
-
-  // Angles for 3D sphere rotation
-  let angleX = 0;
-  let angleY = 0;
-
-  const baseSpeedX = 0.0008;
-  const baseSpeedY = 0.0018;
-
-  // ── Drag to rotate (mouse hold + move / touch drag) ──────────────────
-  let isPointerDown = false;
-  let isDragging = false;
-  let pointerCaptured = false;
-  let dragMoved = 0;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
-  let suppressNextClick = false;
-
-  const DRAG_SENSITIVITY = 0.008;
-  const DRAG_CLICK_THRESHOLD = 6;
-
-  if (stage) {
-    stage.addEventListener("pointerdown", (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      isPointerDown = true;
-      pointerCaptured = false;
-      dragMoved = 0;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-    });
-
-    stage.addEventListener("pointermove", (e: PointerEvent) => {
-      if (!isPointerDown) return;
-      const dx = e.clientX - lastPointerX;
-      const dy = e.clientY - lastPointerY;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-      dragMoved += Math.abs(dx) + Math.abs(dy);
-
-      // Only commit to "dragging" (and steal the pointer from whatever's
-      // underneath) once the press has actually moved — this keeps a plain
-      // click on a node working exactly as before.
-      if (!isDragging && dragMoved > DRAG_CLICK_THRESHOLD) {
-        isDragging = true;
-        pointerCaptured = true;
-        stage.setPointerCapture(e.pointerId);
-        stage.classList.add("dragging");
+    function kick() {
+      if (!raf && visible && !document.hidden) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
       }
-      if (!isDragging) return;
+    }
 
-      angleY += dx * DRAG_SENSITIVITY;
-      angleX -= dy * DRAG_SENSITIVITY;
-
-      // Feed the motion into the ambient speed so releasing mid-swipe
-      // keeps a bit of momentum that decays back to the idle drift.
-      currentSpeedY = dx * DRAG_SENSITIVITY;
-      currentSpeedX = -dy * DRAG_SENSITIVITY;
-    });
-
-    const endDrag = (e: PointerEvent) => {
-      if (!isPointerDown) return;
-      isPointerDown = false;
-      if (isDragging) {
-        isDragging = false;
-        suppressNextClick = true;
-        stage.classList.remove("dragging");
-      }
-      if (pointerCaptured) {
-        pointerCaptured = false;
-        try {
-          stage.releasePointerCapture(e.pointerId);
-        } catch {
-          // pointer capture may already be released (e.g. pointercancel)
-        }
-      }
+    // Info line: hover or focus a star to read how it's used
+    const show = (node: HTMLElement) => {
+      const { name = "", desc = "" } = node.dataset;
+      info.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = name;
+      info.append(b, desc ? ` · ${desc}` : "");
     };
+    nodes.forEach((node) => {
+      node.addEventListener("pointerenter", () => show(node));
+      node.addEventListener("focus", () => show(node));
+    });
+    globe.addEventListener("pointerleave", () => {
+      hovering = false;
+      if (!globe.contains(document.activeElement)) info.textContent = defaultInfo;
+      kick(); // resume the spin
+    });
+    globe.addEventListener("pointerenter", () => (hovering = true));
 
-    stage.addEventListener("pointerup", endDrag);
-    stage.addEventListener("pointercancel", endDrag);
-  }
-
-  let currentSpeedX = baseSpeedX;
-  let currentSpeedY = baseSpeedY;
-
-  let lastTime = performance.now();
-
-  const brightnessFloor = 0.4;
-
-  // PERFORMANCE: Cache DOM queries
-  let allNodes: HTMLElement[] = [];
-  let visibleNodesCache: HTMLElement[] = [];
-  let needsLayoutRecalc = false;
-
-  // Per-node lerp state — tracks current displayed position for smooth JS transitions
-  interface NodeState {
-    cx: number;
-    cy: number;
-    cs: number;
-  }
-  const nodeState = new Map<HTMLElement, NodeState>();
-
-  function getNodeState(node: HTMLElement): NodeState {
-    if (!nodeState.has(node)) {
-      nodeState.set(node, { cx: 0, cy: 0, cs: 1 });
-    }
-    return nodeState.get(node)!;
-  }
-
-  function updateVisibleNodesCache() {
-    visibleNodesCache = Array.from(document.querySelectorAll<HTMLElement>(".constellation-node:not(.hidden)"));
-  }
-
-  // Lazy layout recalculation - only when needed
-  function layout3DSphere() {
-    updateVisibleNodesCache();
-    const total = visibleNodesCache.length;
-    if (total === 0) return;
-
-    const stageWidth = stage?.clientWidth || 360;
-    const isMobile = window.innerWidth < 640;
-
-    const radiusX = isMobile ? Math.min((stageWidth - 100) * 0.45, 120) : Math.min(stageWidth * 0.4, 220);
-    const radiusY = isMobile ? 110 : 160;
-    const radiusZ = isMobile ? 120 : 180;
-
-    const phi = Math.PI * (3 - Math.sqrt(5));
-
-    for (let i = 0; i < total; i++) {
-      const node = visibleNodesCache[i];
-      const y = 1 - (i / (total - 1 || 1)) * 2;
-      const radiusAtY = Math.sqrt(1 - y * y);
-      const theta = phi * i;
-
-      const x = Math.cos(theta) * radiusAtY;
-      const z = Math.sin(theta) * radiusAtY;
-
-      node.dataset.x = String(x * radiusX);
-      node.dataset.y = String(y * radiusY);
-      node.dataset.z = String(z * radiusZ);
-    }
-  }
-
-  window.addEventListener(
-    "resize",
-    () => {
-      layout3DSphere();
-    },
-    { passive: true },
-  );
-
-  function lerp(start: number, end: number, factor: number): number {
-    return start + (end - start) * factor;
-  }
-
-  // PERFORMANCE: Optimized animation loop
-  // Only update every other frame on low-end devices if needed
-  function animate(now = performance.now()) {
-    const delta = Math.min((now - lastTime) / 16.67, 2.5);
-    lastTime = now;
-
-    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
-    const lerpRate = 0.05;
-
-    if (!isDragging) {
-      currentSpeedX = lerp(currentSpeedX, baseSpeedX, lerpRate);
-      currentSpeedY = lerp(currentSpeedY, baseSpeedY, lerpRate);
-
-      angleX += currentSpeedX * delta;
-      angleY += currentSpeedY * delta;
-    }
-
-    const cosX = Math.cos(angleX);
-    const sinX = Math.sin(angleX);
-    const cosY = Math.cos(angleY);
-    const sinY = Math.sin(angleY);
-
-    // Use cached visible nodes (refreshed by layout3DSphere and the filter buttons)
-    for (let i = 0; i < visibleNodesCache.length; i++) {
-      const node = visibleNodesCache[i];
-      const state = getNodeState(node);
-
-      // ── Compute 3D target position ───────────────────────────────────
-      const baseX = parseFloat(node.dataset.x || "0");
-      const baseY = parseFloat(node.dataset.y || "0");
-      const baseZ = parseFloat(node.dataset.z || "0");
-
-      // Rotate point around Y axis
-      const x1 = baseX * cosY + baseZ * sinY;
-      const z1 = -baseX * sinY + baseZ * cosY;
-
-      // Rotate point around X axis
-      const y2 = baseY * cosX - z1 * sinX;
-      const z2 = baseY * sinX + z1 * cosX;
-
-      // Normalize Z value to a 0.0 (back) -> 1.0 (front) range
-      const normalizedDepth = Math.max(0, Math.min(1, (z2 + 180) / 360));
-
-      // Perspective Scale projection
-      const cameraDistance = 600;
-      const orbitScale = cameraDistance / (cameraDistance - z2);
-      const screenX = x1 * orbitScale;
-      const screenY = y2 * orbitScale;
-
-      // ── FOCUSED MODE: JS-lerp toward center instead of CSS transition ──
-      if (activeFocusedNode && node === activeFocusedNode) {
-        const lerpSpeed = 0.3;
-        state.cx = lerp(state.cx, 0, lerpSpeed);
-        state.cy = lerp(state.cy, 0, lerpSpeed);
-        state.cs = lerp(state.cs, 1.35, lerpSpeed);
-        node.style.transform = `translate3d(${state.cx.toFixed(2)}px, ${state.cy.toFixed(2)}px, 0px) scale(${state.cs.toFixed(3)})`;
-        node.style.opacity = "1";
-        node.style.filter = "none";
-        node.style.zIndex = "1000";
-        clampTooltipToViewport(node);
-        continue;
+    // Drag to rotate, once the pointer has moved more than 4px (so clicks still reach the nodes)
+    globe.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX, y: e.clientY, ay, ax, moved: false, id: e.pointerId };
+    });
+    globe.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) {
+        drag.moved = true;
+        globe.setPointerCapture(drag.id);
+        globe.classList.add("is-dragging");
       }
-
-      // ── NORMAL MODE: lerp toward 3D orbit position ───────────────────
-      const lerpSpeed = 0.3;
-      state.cx = lerp(state.cx, screenX, lerpSpeed);
-      state.cy = lerp(state.cy, screenY, lerpSpeed);
-      state.cs = lerp(state.cs, orbitScale, lerpSpeed);
-
-      // Dynamic z-index prevents back nodes from overlapping front ones
-      const zIndexValue = Math.round(normalizedDepth * 100);
-      node.style.zIndex = String(zIndexValue);
-
-      // Translation & Scale
-      node.style.transform = `translate3d(${state.cx.toFixed(2)}px, ${state.cy.toFixed(2)}px, 0px) scale(${state.cs.toFixed(3)})`;
-
-      if (node === hoveredNode) {
-        clampTooltipToViewport(node);
-      }
-
-      if (activeFocusedNode) {
-        // ── OTHER NODES WHEN ONE IS SELECTED ──────────────────────────
-        node.style.opacity = isDark ? "0.25" : "0.65";
-        node.style.filter = isDark ? "blur(2px) brightness(0.5)" : "blur(2px) brightness(1.2)";
-      } else {
-        // ── NORMAL FLOATING MODE ──
-        const minOpacity = isDark ? 0.15 : 0.35;
-        const opacityRange = isDark ? 0.85 : 0.65;
-        node.style.opacity = String((minOpacity + normalizedDepth * opacityRange).toFixed(2));
-
-        if (isDark) {
-          const brightness = brightnessFloor + (1 - brightnessFloor) * normalizedDepth * normalizedDepth;
-          node.style.filter = `brightness(${brightness.toFixed(3)})`;
-        } else {
-          const lightness = 1.0 + (1 - normalizedDepth) * 0.25;
-          node.style.filter = `brightness(${lightness.toFixed(3)})`;
-        }
-      }
-    }
-
-    rafId = isStageVisible ? requestAnimationFrame(animate) : null;
-  }
-
-  // Only spin the sphere while it's on screen
-  let rafId: number | null = null;
-  let isStageVisible = true;
-
-  function startAnimation() {
-    if (rafId !== null) return;
-    lastTime = performance.now();
-    rafId = requestAnimationFrame(animate);
-  }
-
-  function clearFocus() {
-    if (activeFocusedNode) {
-      activeFocusedNode.classList.remove("focused");
-      resetTooltipShift(activeFocusedNode);
-      activeFocusedNode = null;
-    }
-  }
-
-  allNodes = Array.from(document.querySelectorAll<HTMLElement>(".constellation-node"));
-
-  allNodes.forEach((node) => {
-    node.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (suppressNextClick) {
-        suppressNextClick = false;
-        return;
-      }
-      if (activeFocusedNode === node) {
-        clearFocus();
-      } else {
-        clearFocus();
-        activeFocusedNode = node;
-        node.classList.add("focused");
+      if (drag.moved) {
+        ay = drag.ay + dx * 0.008;
+        ax = Math.max(-1.2, Math.min(1.2, drag.ax - dy * 0.006));
+        if (!raf) render();
       }
     });
+    const endDrag = () => {
+      drag = null;
+      globe.classList.remove("is-dragging");
+      kick();
+    };
+    globe.addEventListener("pointerup", endDrag);
+    globe.addEventListener("pointercancel", endDrag);
 
-    node.addEventListener("mouseenter", () => {
-      hoveredNode = node;
-    });
+    // Filters dim the other categories
+    document.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach((chip) =>
+      chip.addEventListener("click", () => {
+        filter = chip.dataset.filter || "all";
+        document.querySelectorAll("[data-filter]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        render();
+      }),
+    );
 
-    node.addEventListener("mouseleave", () => {
-      if (hoveredNode === node) hoveredNode = null;
-      resetTooltipShift(node);
-    });
-  });
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const selectedCategory = btn.getAttribute("data-category");
-
-      if (activeCategory === selectedCategory) {
-        activeCategory = null;
-        btn.classList.remove("active");
-      } else {
-        activeCategory = selectedCategory;
-        filterBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-      }
-
-      clearFocus();
-
-      updateVisibleNodesCache();
-      visibleNodesCache.forEach((n) => n.classList.add("animating-out"));
-
-      setTimeout(() => {
-        allNodes.forEach((node) => {
-          node.classList.remove("animating-out");
-          const nodeCat = node.getAttribute("data-category");
-          const isHighlight = node.getAttribute("data-highlight") === "true";
-
-          const shouldShow = activeCategory === null ? isHighlight : nodeCat === activeCategory;
-          const wasHidden = node.classList.contains("hidden");
-          node.classList.toggle("hidden", !shouldShow);
-
-          // Trigger bubble pop-in for newly revealed nodes
-          if (shouldShow && wasHidden) {
-            // Reset lerp state so node fades in from its new position
-            const state = getNodeState(node);
-            state.cx = 0;
-            state.cy = 0;
-            state.cs = 0.15;
-            node.classList.add("appearing-in");
-            setTimeout(() => node.classList.remove("appearing-in"), 500);
-          }
-        });
-
-        layout3DSphere();
-      }, 300);
-    });
-  });
-
-  // Initial setup: no filter active by default
-  allNodes.forEach((node) => {
-    const isHighlight = node.getAttribute("data-highlight") === "true";
-    node.classList.toggle("hidden", !isHighlight);
-  });
-
-  // Unfocus when clicking anywhere else on the page
-  document.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    if (!target.closest(".constellation-node") && !target.closest(".filter-btn")) {
-      clearFocus();
-    }
-  });
-
-  layout3DSphere();
-  animate();
-
-  if (stage && typeof IntersectionObserver !== "undefined") {
+    render();
     new IntersectionObserver(
-      ([entry]) => {
-        isStageVisible = entry.isIntersecting;
-        if (isStageVisible) startAnimation();
+      (entries) => {
+        visible = entries[0].isIntersecting;
+        kick();
       },
-      { rootMargin: "100px 0px" },
-    ).observe(stage);
+      { rootMargin: "80px" },
+    ).observe(globe);
+    document.addEventListener("visibilitychange", kick);
+    window.addEventListener("resize", render);
   }
 </script>

@@ -1,7 +1,9 @@
 ---
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
-import { Send, Copy, Check } from "@lucide/astro";
+import { Copy, Check } from "@lucide/astro";
+import { sayLines } from "../../scripts/cinema/finale.ts";
+import instagramSvg from "../../../public/icons/instagram.svg?raw";
 
 export interface Props {
   lang?: Lang;
@@ -10,7 +12,7 @@ export interface Props {
 
 const { lang = "en" } = Astro.props;
 const t = Astro.props.t || getTranslations(lang);
-const contactEmail = import.meta.env.PUBLIC_CONTACT_TO_EMAIL;
+const contactEmail = import.meta.env.PUBLIC_CONTACT_TO_EMAIL || "contact@heyshaun.fr";
 
 const socials = [
   {
@@ -23,111 +25,421 @@ const socials = [
     href: "https://www.linkedin.com/in/sfischmann/",
     svg: `<svg role="img" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
   },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/shaun.ai/",
+    svg: instagramSvg,
+  },
 ];
+
+// The finale is the shared footer of every page: "Back to the opening" stays on the homepage when we're on it
+const path = Astro.url.pathname.replace(/\/$/, "");
+const isHome = path === `/${lang}`;
+const openingHref = isHome ? "#hero" : `/${lang}/#hero`;
+const sayParts = sayLines(t.contact.heading);
 ---
 
-<footer id="contact" class="site-footer" aria-labelledby="contact-heading">
-  <div class="container">
-    <div class="footer-grid" data-reveal>
-      <!-- Left Column: Section Header & Subtitle -->
-      <div class="footer-left">
-        <div class="contact-header section-header">
-          <p class="section-tag">{t.contact.tag}</p>
-          <h2 id="contact-heading" class="section-title">
-            <span class="gradient-text"> {t.contact.heading} </span>
-          </h2>
-          <p class="contact-sub section-sub">
-            {t.contact.sub}
-          </p>
+<footer id="contact" class="finale" aria-labelledby="say">
+  <div class="fin-inner">
+    <p class="c-hey">{t.contact.tag}</p>
+    <h2 class="say" id="say" data-chapter>
+      {
+        sayParts.map((part, i) => (
+          <>
+            {i > 0 && " "}
+            <span>{part}</span>
+          </>
+        ))
+      }
+    </h2>
+    <p class="fin-sub" data-rise>{t.contact.sub}</p>
 
-          <!-- Social Pills -->
-          <ul class="social-row">
-            {
-              socials.map((s) => (
-                <li>
-                  <a
-                    href={s.href}
-                    class="social-pill btn btn--ghost glass-card"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label}
-                  >
-                    <span class="social-icon" set:html={s.svg} />
-                    <span class="social-label">{s.label}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+    <div data-rise>
+      <div class="mail">
+        <a href={`mailto:${contactEmail}`} id="email-address-text">{contactEmail}</a>
+        <button
+          type="button"
+          class="copy-btn"
+          id="copy-email-btn"
+          title={lang === "fr" ? "Copier l'adresse" : "Copy email"}
+          aria-label={lang === "fr" ? "Copier l'adresse e-mail" : "Copy email address"}
+        >
+          <span class="copy-icon" aria-hidden="true"><Copy size={16} /></span>
+          <span class="check-icon" hidden aria-hidden="true"><Check size={16} /></span>
+        </button>
+        <span id="copy-status" class="sr-only" aria-live="polite"></span>
       </div>
 
-      <!-- Right Column -->
-      <div class="footer-right">
-        <!-- Compound Email Pill Container -->
-        <div class="email-btn-wrapper">
-          <a href={`mailto:${contactEmail}`} class="btn btn--ghost email-main-btn">
-            <Send size={18} class="mail-icon" aria-hidden="true" />
-            <span class="email-text" id="email-address-text">{contactEmail}</span>
-          </a>
-
-          <!-- Integrated Copy Button -->
-          <button
-            type="button"
-            class="inline-copy-btn"
-            id="copy-email-btn"
-            title={lang === "fr" ? "Copier l'adresse" : "Copy email"}
-            aria-label={lang === "fr" ? "Copier l'adresse e-mail" : "Copy email address"}
-          >
-            <span class="copy-icon" aria-hidden="true"><Copy size={16} /></span>
-            <span class="check-icon" hidden aria-hidden="true"><Check size={16} /></span>
-          </button>
-
-          <!-- Screen Reader Feedback -->
-          <span id="copy-status" class="sr-only" aria-live="polite"></span>
-        </div>
-      </div>
+      <ul class="socials" role="list">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer">
+                <span class="social-icon" set:html={s.svg} />
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 
-  <!-- Copyright Banner -->
-  <div class="footer-bottom">
-    <p class="footer-copy">
-      © {new Date().getFullYear()} Shaun Fischmann.
-      <span>{t.footer?.built || "Built with ❤️"}</span>
-      <a href={`/${lang}/credits/`} class="footer-link"
-        >{t.footer?.credits || " and some help"}</a
-      >
-      <span class="footer-sep" aria-hidden="true">•</span>
-      <a href={`/${lang}/legal-notice/`} class="footer-link"
-        >{t.footer?.legal_notice || "Legal Notice"}</a
-      >
-    </p>
-  </div>
+  <div class="horizon" aria-hidden="true"><div class="planet" id="planet"></div></div>
 
-  <div class="waves-container">
-    <svg
-      class="waves"
-      xmlns="http://www.w3.org/2000/svg"
-      xmlns:xlink="http://www.w3.org/1999/xlink"
-      viewBox="0 20 150 50"
-      preserveAspectRatio="none"
-      shape-rendering="auto"
-    >
-      <defs>
-        <path id="gentle-wave" d="M-160 44c30 0 58-6 88-6s 58 6 88 6 58-6 88-6 58 6 88 6 v44h-352z"></path>
-      </defs>
-      <g class="waves-parallax">
-        <use xlink:href="#gentle-wave" x="48" y="0"></use>
-        <use xlink:href="#gentle-wave" x="48" y="3"></use>
-        <use xlink:href="#gentle-wave" x="48" y="5"></use>
-        <use xlink:href="#gentle-wave" x="48" y="7"></use>
-      </g>
-    </svg>
+  <div class="credits">
+    <dl class="roll">
+      <div><dt>{t.footer.credit_written}</dt><dd>Shaun Fischmann</dd></div>
+      <div><dt>{t.footer.credit_vfx}</dt><dd>Shaun.AI</dd></div>
+      <div><dt>{t.footer.credit_built}</dt><dd>{t.footer.credit_built_value}</dd></div>
+      <div><dt>{t.footer.credit_location}</dt><dd>{t.footer.credit_location_value}</dd></div>
+    </dl>
+    <p class="legal">
+      <span>© {new Date().getFullYear()} Shaun Fischmann</span>
+      <a href={`/${lang}/legal-notice/`}>{t.footer.legal_notice}</a>
+      <a href={`/${lang}/credits/`}>{t.footer.credits_link}</a>
+      <a href={openingHref}>{t.footer.back_to_opening} ↑</a>
+    </p>
   </div>
 </footer>
 
+<style>
+  .finale {
+    position: relative;
+    overflow: clip;
+    padding-top: clamp(100px, 14vw, 200px);
+  }
+
+  .fin-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    overflow-x: clip;
+    max-width: calc(1240px + 2 * clamp(16px, 4vw, 40px));
+    margin-inline: auto;
+    padding-left: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
+  }
+
+  .c-hey {
+    margin: 0 0 clamp(26px, 2.2vw, 32px);
+    font: 400 clamp(24px, 2.8vw, 38px) / 1 var(--font-script);
+    color: var(--cine-cyan);
+    transform: rotate(-4deg);
+  }
+
+  :global([data-theme="light"]) .c-hey {
+    color: var(--cine-violet);
+  }
+
+  .say {
+    width: max-content;
+    margin: 0 auto;
+    font: 400 12vw / 0.8 var(--font-hero);
+    /* Notable draws its capitals ~0.1em below a 0.8 line box: keep them inside the box */
+    padding-bottom: 0.12em;
+    color: var(--cine-name);
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: 0;
+    will-change: transform, filter, opacity;
+  }
+
+  .say span {
+    display: inline-block;
+  }
+
+  .say.is-stacked span {
+    display: block;
+    width: max-content;
+    margin-inline: auto;
+    /* Each stacked line is fitted to its own size and Notable's capitals overhang its 0.8 line box:
+       keep the overhang inside each line so SAY never sits on HELLO! */
+    padding-bottom: 0.1em;
+  }
+
+  .fin-sub {
+    max-width: 46ch;
+    margin: clamp(44px, 5vw, 72px) auto 28px;
+    color: var(--color-text-muted);
+    font-size: 17px;
+  }
+
+  .mail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 440px;
+    margin-inline: auto;
+    padding: 6px 6px 6px 22px;
+    border-radius: 999px;
+    background: var(--cine-surface);
+    border: 1px solid var(--cine-line-2);
+    backdrop-filter: blur(10px);
+  }
+
+  .mail a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    text-decoration: none;
+    font: 600 clamp(17px, 1.7vw, 21px) / 1.2 var(--font-body);
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  .mail a:hover {
+    color: var(--cine-cyan);
+  }
+
+  .copy-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--cine-line-2);
+    background: var(--cine-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .copy-btn:hover,
+  .copy-btn.copied {
+    border-color: var(--cine-violet);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--cine-line);
+    background: var(--cine-surface);
+    text-decoration: none;
+    font: 500 13px / 1 var(--font-body);
+    color: var(--color-text-muted);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .socials a:hover {
+    color: var(--color-text);
+    border-color: var(--cine-violet);
+  }
+
+  .social-icon {
+    display: inline-grid;
+  }
+
+  .social-icon :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mail a:focus-visible,
+  .copy-btn:focus-visible,
+  .socials a:focus-visible,
+  .legal a:focus-visible {
+    outline: 2px solid var(--cine-cyan);
+    outline-offset: 3px;
+  }
+
+  /* ── Planet horizon ── */
+  .horizon {
+    position: relative;
+    height: clamp(200px, 24vw, 340px);
+    margin-top: clamp(60px, 8vw, 120px);
+  }
+
+  .horizon::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -30%;
+    width: 120%;
+    height: 120%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background:
+      radial-gradient(50% 55% at 50% 72%, var(--cine-glow-v), transparent 70%),
+      radial-gradient(30% 35% at 50% 70%, var(--cine-glow-c), transparent 70%);
+  }
+
+  .planet {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    width: max(1900px, 210vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, var(--py, 0px));
+    background: radial-gradient(circle at 50% 0%, var(--cine-planet-a), var(--cine-planet-b) 18%);
+    box-shadow:
+      0 0 0 1px var(--cine-rim),
+      0 -6px 30px -6px var(--cine-rim),
+      0 -40px 140px -10px var(--cine-glow-v),
+      inset 0 22px 50px -26px var(--cine-rim);
+  }
+
+  /* ── End credits ── */
+  .credits {
+    position: relative;
+    z-index: 3;
+    margin-top: calc(-1 * clamp(40px, 7vw, 110px));
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+    padding-inline: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    text-align: center;
+  }
+
+  .roll {
+    display: grid;
+    gap: 12px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .roll div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: baseline;
+  }
+
+  .roll dt {
+    text-align: right;
+    font: 500 11px / 1.5 var(--font-body);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .roll dd {
+    margin: 0;
+    text-align: left;
+    font: italic 500 clamp(18px, 1.6vw, 21px) / 1.3 var(--font-serif);
+    color: var(--color-text);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 20px;
+    margin: 40px 0 0;
+    font-size: 13px;
+    color: var(--color-text-faint);
+  }
+
+  @media (max-width: 37.5em) {
+    .legal {
+      column-gap: 16px;
+    }
+
+    .legal > span {
+      flex-basis: 100%;
+    }
+  }
+
+  /* 13px links get padding up to a 24px+ tap target */
+  .legal a {
+    display: inline-block;
+    padding-block: 5px;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .legal a:hover {
+    color: var(--color-text);
+  }
+
+  @media (--max-md) {
+    .roll div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .roll dt,
+    .roll dd {
+      text-align: center;
+    }
+  }
+</style>
+
 <script>
+  import { onFrame, onMeasure, docTop, reducedMotion } from "../../scripts/cinema/engine.ts";
+  import { planetRise } from "../../scripts/cinema/poses.ts";
+  import { fitFontSize } from "../../scripts/cinema/math.ts";
+
+  // ── "Say hello!" fitted to its column: one line on desktop, stacked lines on phones ──
+  const say = document.getElementById("say");
+  const planet = document.getElementById("planet");
+  const horizon = planet?.parentElement;
+  let horizonTop = 0;
+
+  function fitSay() {
+    const column = say?.parentElement;
+    if (!say || !column) return;
+    const cs = getComputedStyle(column);
+    const width = Math.min(1160, column.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const parts = Array.from(say.querySelectorAll<HTMLElement>("span"));
+    const stacked = window.innerWidth < 640 && parts.length > 1;
+    say.classList.toggle("is-stacked", stacked);
+    say.style.fontSize = "";
+    parts.forEach((part) => (part.style.fontSize = ""));
+    // offsetWidth ignores the engine's fly-in transform, so the fit is right mid-animation too
+    if (stacked) {
+      parts.forEach((part) => {
+        part.style.fontSize = "100px";
+        part.style.fontSize = `${fitFontSize(part.offsetWidth, width)}px`;
+      });
+    } else {
+      say.style.fontSize = "100px";
+      say.style.fontSize = `${fitFontSize(say.offsetWidth, width * 0.96)}px`;
+    }
+  }
+
+  // The page can end before the horizon climbs high enough for planetRise to reach 0, so shift the
+  // curve to finish exactly at the bottom of the page. Computed on the first frame after a measure,
+  // once every section has set its height.
+  let shift = 0;
+  let needsShift = true;
+
+  onMeasure(() => {
+    fitSay();
+    if (horizon) horizonTop = docTop(horizon);
+    needsShift = true;
+  });
+
+  // ── The planet rises into place as the finale arrives ──
+  onFrame((scrollY, vh) => {
+    if (needsShift) {
+      const maxScroll = document.documentElement.scrollHeight - vh;
+      shift = Math.max(0, horizonTop - maxScroll - vh * 0.15);
+      needsShift = false;
+    }
+    const rise = reducedMotion ? 0 : planetRise(horizonTop - scrollY - shift, vh);
+    planet?.style.setProperty("--py", `${rise.toFixed(1)}px`);
+  });
+
+  // ── Copy the email address ──
   const copyBtn = document.getElementById("copy-email-btn");
   const emailText = document.getElementById("email-address-text")?.textContent;
   const copyStatus = document.getElementById("copy-status");
@@ -137,21 +449,15 @@ const socials = [
 
   copyBtn?.addEventListener("click", async (e) => {
     e.preventDefault();
-
     if (!emailText) return;
 
     try {
       await navigator.clipboard.writeText(emailText);
-
       if (copyIcon && checkIcon) {
         copyIcon.hidden = true;
         checkIcon.hidden = false;
         copyBtn.classList.add("copied");
-
-        if (copyStatus) {
-          copyStatus.textContent = lang === "fr" ? "Adresse e-mail copiée !" : "Email address copied!";
-        }
-
+        if (copyStatus) copyStatus.textContent = lang === "fr" ? "Adresse e-mail copiée !" : "Email address copied!";
         setTimeout(() => {
           copyIcon.hidden = false;
           checkIcon.hidden = true;
@@ -164,266 +470,3 @@ const socials = [
     }
   });
 </script>
-
-<style>
-  /* ── Footer Grid ── */
-  .site-footer {
-    padding-top: clamp(4rem, 8vw, 6rem);
-    margin-top: 4rem;
-    position: relative;
-  }
-
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(2rem, 4vw, 3.5rem);
-    align-items: center;
-
-    @media (--md) {
-      grid-template-columns: 1.1fr 0.9fr;
-    }
-  }
-
-  /* ── Left Column ── */
-  .footer-left {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .contact-header {
-    margin-bottom: 0;
-  }
-
-  .site-footer h2 {
-    font-size: clamp(2rem, 5vw, 3.25rem);
-    margin-bottom: 0.25rem;
-  }
-
-  /* ── Right Column ── */
-  .footer-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-
-    @media (--md) {
-      align-items: flex-end;
-    }
-  }
-
-  /* ── Compound Ghost Email Button Container ── */
-  .email-btn-wrapper {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    transition: transform var(--transition-spring);
-  }
-
-  .email-btn-wrapper:hover {
-    transform: translateY(-3px);
-  }
-
-  .email-main-btn {
-    padding-right: 3.25rem; /* Reserve space inside pill for the copy button */
-  }
-
-  /* Synchronize main pill hover state */
-  .email-btn-wrapper:hover .email-main-btn {
-    border-color: var(--color-secondary);
-    color: var(--color-secondary);
-    box-shadow: 0 8px 25px rgba(0, 206, 201, 0.2);
-    transform: none; /* Prevent double-translation */
-  }
-
-  .email-main-btn .mail-icon {
-    transition: transform var(--transition-spring);
-  }
-
-  .email-btn-wrapper:hover .email-main-btn .mail-icon {
-    transform: translate(2px, -2px);
-  }
-
-  /* Embedded Copy Button */
-  .inline-copy-btn {
-    position: absolute;
-    right: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 1px;
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: var(--radius-full);
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--color-text);
-    cursor: pointer;
-    z-index: 2;
-    transition:
-      color var(--transition-fast),
-      background-color var(--transition-fast),
-      border-color var(--transition-fast);
-  }
-
-  .email-btn-wrapper .inline-copy-btn:hover {
-    color: var(--color-secondary);
-  }
-
-  .inline-copy-btn:hover {
-    background: var(--color-surface-hover);
-    border-color: var(--color-border-hover);
-    color: var(--color-secondary) !important;
-    transform: scale(1.08);
-  }
-
-  .inline-copy-btn.copied {
-    color: var(--pastel-mint) !important;
-    background: rgba(167, 243, 208, 0.15);
-    border-color: rgba(167, 243, 208, 0.3);
-  }
-
-  /* Visually Hidden Utility for Screen Readers */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  /* ── Social Pills ── */
-  .social-row {
-    display: flex;
-    margin-top: 1rem;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  .social-pill {
-    padding: 0.5rem 1.1rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    transition:
-      color var(--transition-fast),
-      transform var(--transition-spring),
-      border-color var(--transition-fast);
-  }
-
-  .social-pill:hover {
-    color: var(--color-text);
-    border-color: var(--color-primary);
-    transform: translateY(-3px);
-  }
-
-  .social-icon {
-    display: flex;
-    align-items: center;
-    color: var(--color-primary);
-    transition: transform var(--transition-spring);
-  }
-
-  .social-pill:hover .social-icon {
-    transform: scale(1.12) rotate(-4deg);
-  }
-
-  /* ── Copyright Banner ── */
-  .footer-bottom {
-    margin-top: 3.5rem;
-    padding-top: 1.75rem;
-    padding-bottom: 1.75rem;
-    text-align: center;
-  }
-
-  .footer-copy {
-    padding: 0 2em;
-    font-family: var(--font-heading);
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    line-height: 1.6;
-  }
-
-  .footer-link {
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition:
-      color var(--transition-fast),
-      text-decoration var(--transition-fast);
-  }
-
-  .footer-link:hover {
-    color: var(--color-secondary);
-    text-decoration: underline;
-  }
-
-  .footer-sep {
-    opacity: 0.6;
-    margin: 0 0.35rem;
-  }
-
-  /* ── Waves Animation ── */
-  .waves-container {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 300%;
-    line-height: 0;
-    z-index: -10;
-    overflow: hidden;
-    pointer-events: none;
-
-    @media (--lg) {
-      width: 100%;
-    }
-  }
-
-  .waves {
-    height: 100vh;
-    min-height: 100px;
-  }
-
-  .waves-container .waves {
-    position: relative;
-    width: 100%;
-    opacity: 0.5;
-    display: block;
-  }
-
-  .waves-parallax > use {
-    fill: var(--glass-bg);
-    animation: 35s cubic-bezier(0.55, 0.5, 0.45, 0.5) 0s infinite reverse move-forever;
-  }
-  .waves-parallax > use:nth-child(1) {
-    fill: var(--glow-primary);
-    animation-delay: -2s;
-    animation-duration: 11s;
-  }
-  .waves-parallax > use:nth-child(2) {
-    fill: var(--glow-secondary);
-    animation-delay: -3s;
-    animation-duration: 15s;
-  }
-  .waves-parallax > use:nth-child(3) {
-    fill: var(--glow-primary);
-    animation-delay: -4s;
-    animation-duration: 21s;
-  }
-  .waves-parallax > use:nth-child(4) {
-    fill: var(--glow-secondary);
-    animation-delay: -5s;
-    animation-duration: 30s;
-  }
-
-  @keyframes move-forever {
-    0% {
-      transform: translate3d(-90px, 0, 0);
-    }
-    100% {
-      transform: translate3d(85px, 0, 0);
-    }
-  }
-</style>

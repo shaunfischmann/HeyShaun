@@ -1,0 +1,129 @@
+---
+// Title card for the secondary pages (credits, legal notice, the Shaun.AI gallery): a back link, a
+// Cormorant eyebrow, a Notable title and an intro line — the homepage chapter cards, at rest.
+import { ArrowLeft } from "@lucide/astro";
+
+export interface Props {
+  kicker: string;
+  title: string;
+  /** Optional outlined suffix, e.g. ".AI" */
+  outline?: string;
+  sub?: string;
+  /** Intro as trusted translation HTML (links), instead of `sub` */
+  subHtml?: string;
+  headingId?: string;
+  /** Short titles ("SHAUN.AI") take the homepage chapter-title size instead of the long-word one */
+  big?: boolean;
+  backHref: string;
+  backLabel: string;
+}
+
+const { kicker, title, outline, sub, subHtml, headingId, big, backHref, backLabel } = Astro.props;
+---
+
+<header class="page-header">
+  <a href={backHref} class="back">
+    <ArrowLeft size={16} stroke-width={2} />
+    <span>{backLabel}</span>
+  </a>
+  <p class="kicker">{kicker}</p>
+  <h1 class:list={["page-title", { big }]} id={headingId} data-chapter>
+    {title}{outline && <span class="o">{outline}</span>}
+  </h1>
+  {subHtml ? <p class="sub" set:html={subHtml} /> : sub && <p class="sub">{sub}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    max-width: calc(1240px + 2 * clamp(16px, 4vw, 40px));
+    margin-inline: auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 120px) max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px))
+      clamp(40px, 5vw, 64px);
+    text-align: center;
+    overflow-x: clip;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+    border-radius: 999px;
+    border: 1px solid var(--cine-line-2);
+    background: var(--cine-surface);
+    text-decoration: none;
+    font: 500 12px / 1 var(--font-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .back:hover {
+    color: var(--color-text);
+    border-color: var(--cine-violet);
+  }
+
+  .back:focus-visible {
+    outline: 2px solid var(--cine-cyan);
+    outline-offset: 3px;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0 0 clamp(18px, 2vw, 28px);
+    font: italic 500 clamp(20px, 2vw, 26px) / 1 var(--font-serif);
+    color: var(--cine-violet);
+  }
+
+  .kicker::before,
+  .kicker::after {
+    content: "";
+    width: 52px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .page-title {
+    margin: 0 auto;
+    /* Sized so the longest single word ("ACKNOWLEDGMENTS", "CONFIDENTIALITÉ") fits from 360px up */
+    font: 400 clamp(24px, 6.2vw, 104px) / 0.86 var(--font-hero);
+    /* Notable draws its capitals ~0.07em below a 0.86 line box: keep them inside the box */
+    padding-bottom: 0.08em;
+    color: var(--cine-name);
+    text-transform: uppercase;
+    letter-spacing: 0;
+    text-wrap: balance;
+    transform-origin: 50% 60%;
+  }
+
+  /* Same size as the homepage chapter titles (Chapter.astro) */
+  .page-title.big {
+    font-size: clamp(44px, 10.5vw, 160px);
+    line-height: 0.82;
+    padding-bottom: 0.1em;
+  }
+
+  .page-title .o {
+    color: transparent;
+    -webkit-text-stroke: max(1.5px, 0.012em) var(--cine-violet);
+  }
+
+  .sub {
+    max-width: 56ch;
+    margin: clamp(36px, 4.4vw, 64px) auto 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+</style>

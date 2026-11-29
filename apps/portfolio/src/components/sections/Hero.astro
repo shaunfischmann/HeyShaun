@@ -1,8 +1,6 @@
 ---
-import { getImage } from "astro:assets";
-import darkShaunImport from "../../assets/avatar/dark-shaun-transparent.webp";
-import lightShaunImport from "../../assets/avatar/light-shaun-transparent.webp";
-import { Send, Telescope } from "@lucide/astro";
+import { Send } from "@lucide/astro";
+import { PORTRAIT_SIZES, getPortraits } from "../../lib/portraits.ts";
 import type { Lang, Translations } from "../../i18n/utils";
 import { getTranslations } from "../../i18n/utils";
 
@@ -14,727 +12,662 @@ export interface Props {
 const { lang = "en" } = Astro.props;
 const t = Astro.props.t || getTranslations(lang);
 
-// ── Build-Time Image Processing ──────────
-const widths = [400, 800, 1600];
+const { light, dark } = await getPortraits();
 
-const lightImage = await getImage({
-  src: lightShaunImport,
-  widths,
-  format: "webp",
-});
-
-const darkImage = await getImage({
-  src: darkShaunImport,
-  widths,
-  format: "webp",
-});
-
-// Container sizing matching media queries
-const responsiveSizes = "(max-width: 48em) 86vw, (max-width: 64em) 68vw, 980px";
+// "Technical Partnership Manager & Web Developer": the ampersand is set in Oleo Script
+const tagline = t.hero.title.replace("&", "<b>&amp;</b>");
 ---
 
-<section id="hero" class="hero" aria-label="Introduction" data-lang={lang}>
-  <!-- Monumental Stage: backdrop name + portrait -->
-  <div class="hero-stage">
-    <!-- Giant Background Typography -->
-    <div class="hero-backdrop" id="hero-backdrop" aria-hidden="true">
-      <span class="hero-backdrop-greeting">{t.hero.greeting}</span>
-      <div class="hero-backdrop-row hero-backdrop-row--shaun">
-        <span>S</span><span>H</span><span>A</span><span>U</span><span>N</span>
-      </div>
-      <div class="hero-backdrop-row hero-backdrop-row--fischmann">
-        <span>F</span><span>I</span><span>S</span><span>C</span><span>H</span><span>M</span><span>A</span><span>N</span
-        ><span>N</span>
-      </div>
-    </div>
+<section id="hero" class="hero" aria-labelledby="hero-name" data-lang={lang}>
+  <div class="hero-pin" id="hero-pin">
+    <span class="sr-only">{t.hero.aria_portrait}</span>
 
-    <!-- Full-Size Portrait -->
-    <div class="portrait" id="hero-portrait">
-      <!-- Ambient glow orbs -->
-      <div class="portrait-orbs" aria-hidden="true">
-        <div class="portrait-orb portrait-orb--magenta"></div>
-        <div class="portrait-orb portrait-orb--cyan"></div>
-        <div class="portrait-orb portrait-orb--mauve"></div>
-      </div>
-      <div class="portrait-mask">
-        <!--
-          Both portraits are lazy so the hidden one (display: none) is never downloaded;
-          the one matching the theme set in <head> is preloaded right away instead.
-        -->
-        <script
-          is:inline
-          define:vars={{
-            lightSrcset: lightImage.srcSet.attribute,
-            darkSrcset: darkImage.srcSet.attribute,
-            sizes: responsiveSizes,
-          }}
-        >
-          var link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "image";
-          link.fetchPriority = "high";
-          link.imageSrcset = document.documentElement.getAttribute("data-theme") === "dark" ? darkSrcset : lightSrcset;
-          link.imageSizes = sizes;
-          document.head.appendChild(link);
-        </script>
-        <!-- Light Theme Responsive Portrait -->
-        <img
-          src={lightImage.src}
-          srcset={lightImage.srcSet.attribute}
-          sizes={responsiveSizes}
-          width={lightShaunImport.width}
-          height={lightShaunImport.height}
-          alt={t.hero.aria_portrait}
-          loading="lazy"
-          fetchpriority="high"
-          decoding="async"
-          class="portrait-img portrait-img--light"
-        />
-        <!-- Dark Theme Responsive Portrait -->
-        <img
-          src={darkImage.src}
-          srcset={darkImage.srcSet.attribute}
-          sizes={responsiveSizes}
-          width={darkShaunImport.width}
-          height={darkShaunImport.height}
-          alt={t.hero.aria_portrait}
-          loading="lazy"
-          fetchpriority="high"
-          decoding="async"
-          class="portrait-img portrait-img--dark"
-        />
-      </div>
-    </div>
-  </div>
-
-  <!-- Editorial Footer -->
-  <div class="container">
-    <div class="hero-footer" data-reveal>
-      <div class="hero-bio">
-        <h1 class="hero-heading" set:html={t.hero.title} />
-        <p class="hero-bio-text" set:html={t.hero.subtitle} />
-        <div class="hero-typing" aria-hidden="true">
-          <span class="hero-typing-prefix">&gt;</span>
-          <span class="hero-typing-text" id="typing-text"></span>
-          <span class="hero-typing-cursor"></span>
+    <!-- 3D opening titles: each layer sits at its own depth inside the rig -->
+    <div class="scene" aria-hidden="true">
+      <div class="rig" id="hero-rig">
+        <div class="layer" data-z="-520" id="hero-ly-far">
+          <div class="halo" id="hero-halo"></div>
+          <div class="flare" id="hero-flare"></div>
+        </div>
+        <div class="layer" data-z="-170" id="hero-ly-back">
+          <div class="w" id="hero-w1"><span>Shaun</span></div>
+        </div>
+        <div class="layer" data-z="0" id="hero-ly-port">
+          <div class="port" id="hero-port">
+            <!--
+              Both portraits are lazy so the hidden one (display: none) is never downloaded;
+              the one matching the theme is preloaded from <head> instead (PortraitPreload).
+            -->
+            <img
+              src={light.image.src}
+              srcset={light.image.srcSet.attribute}
+              sizes={PORTRAIT_SIZES}
+              width={light.width}
+              height={light.height}
+              alt={t.hero.aria_portrait}
+              loading="lazy"
+              fetchpriority="high"
+              decoding="async"
+              class="portrait-img portrait-img--light"
+            />
+            <img
+              src={dark.image.src}
+              srcset={dark.image.srcSet.attribute}
+              sizes={PORTRAIT_SIZES}
+              width={dark.width}
+              height={dark.height}
+              alt={t.hero.aria_portrait}
+              loading="lazy"
+              fetchpriority="high"
+              decoding="async"
+              class="portrait-img portrait-img--dark"
+            />
+          </div>
+        </div>
+        <div class="layer" data-z="150" id="hero-ly-front">
+          <p class="hey" id="hero-hey">{t.hero.greeting}</p>
+          <div class="w" id="hero-w2"><span>Fischmann</span></div>
+        </div>
+        <div class="layer" data-z="340" id="hero-ly-dust">
+          <canvas id="hero-dust"></canvas>
         </div>
       </div>
+    </div>
 
-      <div class="hero-actions">
+    <div class="billing" id="hero-billing">
+      <h1 class="tagline" id="hero-name">
+        <span class="sr-only">Shaun Fischmann, </span><Fragment set:html={tagline} />
+      </h1>
+      <p class="sub" set:html={t.hero.subtitle} />
+      <div class="cta">
         <a href="#contact" class="btn btn--primary" id="hero-contact-btn">
           <span>{t.hero.cta_contact}</span>
-          <Send size={18} stroke-width={2.2} />
+          <Send size={16} stroke-width={2.2} />
         </a>
         <a href={`/${lang}/shaun-ai-gallery/`} class="btn btn--ghost" id="hero-art-btn">
           <span>{t.hero.cta_gallery}</span>
-          <Telescope size={18} stroke-width={2.2} />
         </a>
       </div>
     </div>
+    <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    <noscript
+      ><style>
+        .hero .scene {
+          visibility: visible !important;
+        }
+      </style></noscript
+    >
   </div>
 </section>
 
 <style>
-  /* ── Hero Section ───────────────────────────────────────────── */
   .hero {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-top: clamp(1.5rem, 3svh, 2.5rem);
-    padding-bottom: clamp(1.5rem, 3svh, 2.5rem);
-    overflow-x: hidden;
-    background: transparent;
+    height: 175svh;
   }
 
-  /* ── Stage ──────────────────────────────────────────────────── */
-  .hero-stage {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    min-height: 0;
-    margin: 0;
-    pointer-events: none;
-    user-select: none;
-
-    @media (--mobile-only) {
-      min-height: clamp(280px, 45svh, 420px);
-      margin-bottom: 0.5rem;
-    }
+  .hero-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
   }
 
-  /* ── Backdrop Name ──────────────────────────────────────────── */
-  .hero-backdrop {
+  /* ── 3D scene ── */
+  .scene {
     position: absolute;
-    top: 45%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
+    inset: 0;
+    perspective: 1000px;
+    perspective-origin: 50% 45%;
+  }
+
+  /* Hidden until the script has placed every layer (they start at their unpositioned CSS spots), and the
+     name until Notable can draw it at its fitted size. If the script never runs, both show anyway. */
+  .hero-pin:not(.is-set) .scene {
+    visibility: hidden;
+    animation: hero-failsafe 0s 2.5s forwards;
+  }
+
+  .hero-pin:not(.has-name) .w {
+    visibility: hidden;
+    animation: hero-failsafe 0s 3.5s forwards;
+  }
+
+  @keyframes hero-failsafe {
+    to {
+      visibility: visible;
+    }
+  }
+
+  .rig,
+  .layer {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: 50% 45%;
+  }
+
+  .rig {
+    will-change: transform;
+  }
+
+  .layer {
     pointer-events: none;
-    user-select: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 0.95;
-    text-align: center;
-    width: 100vw;
-    max-width: 100vw;
-    container-type: inline-size;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    animation: heroBackdropEntrance 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-
-    @media (--mobile-only) {
-      top: 20%;
-      animation: heroBackdropEntranceMobile 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
   }
 
-  @keyframes heroBackdropEntrance {
-    0% {
-      opacity: 0;
-      filter: blur(14px);
-      transform: translate(-50%, -46%) scale(0.94);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0px);
-      transform: translate(-50%, -50%) scale(1);
-    }
-  }
-
-  @keyframes heroBackdropEntranceMobile {
-    0% {
-      opacity: 0;
-      filter: blur(14px);
-      transform: translate(-50%, -18%) scale(0.94);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0px);
-      transform: translate(-50%, -20%) scale(1);
-    }
-  }
-
-  .hero-backdrop-greeting {
-    font-family: var(--font-script);
-    font-size: clamp(1rem, min(4vw, 6svh), 2.5rem);
-    font-weight: 700;
-    color: var(--color-secondary);
-    align-self: flex-start;
-    margin-left: clamp(8%, 8vw, 22%);
-    letter-spacing: 0.02em;
-    transform: rotate(-6deg) translateY(100%) translateX(0);
-    text-shadow: 0 0 20px rgba(0, 206, 201, 0.35);
-    z-index: 2;
-    display: inline-block;
-    animation: heroGreetingEntrance 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-
-    @media (--mobile-only) {
-      font-size: clamp(0.85rem, min(4vw, 3svh), 1.25rem);
-      margin-left: clamp(5%, 8vw, 12%);
-      margin-bottom: 0rem;
-    }
-  }
-
-  @keyframes heroGreetingEntrance {
-    0% {
-      opacity: 0;
-      filter: blur(8px);
-      transform: rotate(-6deg) translateY(140%) scale(0.9);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0px);
-      transform: rotate(-6deg) translateY(100%) scale(1);
-    }
-  }
-
-  :global([data-theme="light"]) .hero-backdrop-greeting {
-    color: var(--color-primary);
-    text-shadow: 0 0 16px rgba(108, 92, 231, 0.25);
-  }
-
-  .hero-backdrop-row {
+  .w {
+    position: absolute;
+    left: 0;
+    top: 0;
     font-family: var(--font-hero);
-    letter-spacing: clamp(0.01em, 0.5cqw, 0.04em);
     text-transform: uppercase;
+    line-height: 0.8;
+    color: var(--cine-name);
+  }
+
+  .w span {
+    display: block;
+    width: max-content;
     white-space: nowrap;
-    display: flex;
-    justify-content: center;
-    max-width: 100%;
+    font-size: 18vw;
   }
 
-  :global([data-theme="light"]) .hero-backdrop-row {
-    color: var(--color-text);
+  .hey {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    white-space: nowrap;
+    font: 400 clamp(24px, 3.4vw, 50px) / 1 var(--font-script);
+    color: var(--cine-cyan);
+    transform: rotate(-6deg);
+    transform-origin: left bottom;
+    text-shadow: 0 0 28px var(--cine-glow-c);
   }
 
-  .hero-backdrop-row--shaun {
-    font-size: clamp(4.5rem, 20cqi, 30rem);
-    transform: translateY(5%);
-
-    @media (--mobile-only) {
-      font-size: clamp(3.2rem, 20cqi, 12rem);
-    }
+  :global([data-theme="light"]) .hey {
+    color: var(--cine-violet);
   }
 
-  .hero-backdrop-row--fischmann {
-    font-size: clamp(2.4rem, 11.45cqi, 18rem);
-    transform: translateY(-5%);
-
-    @media (--mobile-only) {
-      font-size: clamp(1.7rem, 11.45cqi, 6.6rem);
-    }
+  .port {
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    width: 60vh;
+    height: 60vh;
+    /* The portrait stands in front of SHAUN: it steps aside when pointed at (tapped on touch screens).
+       Only the zone below takes the pointer, so the images can't be dragged, saved or tap-highlighted. */
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .hero-backdrop-row span {
-    display: inline-block;
-    transition: transform 0.3s ease;
+  /* Shaun himself, not the empty corners of the square box */
+  .port::after {
+    content: "";
+    position: absolute;
+    inset: 6% 24% 12%;
+    pointer-events: auto;
   }
 
-  /* ── Portrait ───────────────────────────────────────────────── */
-  .portrait {
-    position: relative;
-    z-index: 2;
-    width: clamp(380px, 68vw, 980px);
-    height: clamp(380px, 63svh, 760px);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    margin-left: clamp(4rem, 15vw, 12rem);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    animation: heroPortraitEntrance 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-
-    @media (--mobile-only) {
-      width: clamp(280px, 86vw, 460px);
-      height: clamp(300px, 46svh, 440px);
-      margin-left: clamp(0.5rem, 2vw, 1.5rem);
-    }
-  }
-
-  @keyframes heroPortraitEntrance {
-    0% {
-      opacity: 0;
-      filter: blur(10px);
-      transform: translateY(32px) scale(0.96);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0px);
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .portrait-mask {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 98%);
-    mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 98%);
+  .port.is-aside {
+    opacity: 0.1;
   }
 
   .portrait-img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: bottom center;
-    transition: transform 0.4s ease;
+    -webkit-mask-image: linear-gradient(#000 74%, transparent 97%);
+    mask-image: linear-gradient(#000 74%, transparent 97%);
   }
 
-  .portrait-img--light {
-    display: block;
-  }
-  .portrait-img--dark {
+  :global([data-theme="dark"]) .portrait-img--light,
+  :global([data-theme="light"]) .portrait-img--dark {
     display: none;
   }
 
-  :global([data-theme="dark"]) .portrait-img--light {
-    display: none;
-  }
-  :global([data-theme="dark"]) .portrait-img--dark {
-    display: block;
-  }
-
-  /* ── Orbs ───────────────────────────────────────────────────── */
-  .portrait-orbs {
+  .halo {
     position: absolute;
-    inset: -35px;
-    z-index: 1;
-    pointer-events: none;
-    animation: heroOrbsEntrance 1.6s ease-out 0.4s both;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 40% 55%, var(--cine-glow-p), transparent),
+      radial-gradient(closest-side at 62% 42%, var(--cine-glow-c), transparent),
+      radial-gradient(closest-side, var(--cine-glow-v), transparent);
+  }
 
-    @media (--mobile-only) {
+  .flare {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 8%,
+      var(--cine-flare-soft) 30%,
+      var(--cine-flare) 50%,
+      var(--cine-flare-soft) 70%,
+      transparent 92%
+    );
+    box-shadow: 0 0 22px 3px var(--cine-flare-soft);
+  }
+
+  .flare::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46vmin;
+    height: 46vmin;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--cine-flare-soft), transparent 70%);
+  }
+
+  .flare::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    top: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cine-flare-soft), transparent);
+  }
+
+  #hero-dust {
+    position: absolute;
+    left: -25%;
+    top: -25%;
+    width: 150%;
+    height: 150%;
+  }
+
+  /* ── Billing block ── */
+  .billing {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    padding-left: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
+    will-change: transform, opacity;
+  }
+
+  .tagline {
+    margin: 0;
+    font: italic 500 clamp(22px, 2.3vw, 32px) / 1.15 var(--font-serif);
+    color: var(--color-text);
+  }
+
+  .tagline :global(b) {
+    font: 400 0.82em / 1 var(--font-script);
+    color: var(--cine-violet);
+    padding-inline: 0.12em;
+  }
+
+  .sub {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .sub :global(strong) {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .cta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .cue {
+    position: absolute;
+    z-index: 5;
+    right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
+    bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font: 500 11px / 1.5 var(--font-body);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .cue span {
+    writing-mode: vertical-rl;
+  }
+
+  .cue i {
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(var(--color-text-faint), transparent);
+    transform-origin: top;
+    animation: cue 2.4s ease-in-out infinite;
+  }
+
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  @media (--max-md) {
+    .cue {
       display: none;
     }
   }
 
-  @keyframes heroOrbsEntrance {
-    0% {
-      opacity: 0;
-      transform: scale(0.85);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  .portrait-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(40px);
-    opacity: 0.45;
-  }
-
-  .portrait-orb--magenta {
-    top: -5%;
-    left: -15%;
-    width: 182px;
-    height: 182px;
-    background: radial-gradient(circle, #e84393 0%, rgba(232, 67, 147, 0) 70%);
-    transform: scale(1.43);
-    transform-origin: top left;
-    animation: orb-drift-1 28s ease-in-out infinite alternate;
-  }
-
-  .portrait-orb--cyan {
-    bottom: 0%;
-    right: -15%;
-    width: 196px;
-    height: 196px;
-    background: radial-gradient(circle, #00cec9 0%, rgba(0, 206, 201, 0) 70%);
-    transform: scale(1.43);
-    transform-origin: bottom right;
-    animation: orb-drift-2 34s ease-in-out infinite alternate;
-  }
-
-  .portrait-orb--mauve {
-    top: 30%;
-    left: 20%;
-    width: 210px;
-    height: 210px;
-    background: radial-gradient(circle, #6c5ce7 0%, rgba(108, 92, 231, 0) 70%);
-    transform: scale(1.43);
-    transform-origin: top left;
-    animation: orb-drift-3 30s ease-in-out infinite alternate;
-  }
-
-  @keyframes orb-drift-1 {
-    0% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(16px, 22px) scale(1.05);
-    }
-    100% {
-      transform: translate(-12px, 10px) scale(0.95);
-    }
-  }
-
-  @keyframes orb-drift-2 {
-    0% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(-22px, -18px) scale(1.04);
-    }
-    100% {
-      transform: translate(14px, -10px) scale(0.97);
-    }
-  }
-
-  @keyframes orb-drift-3 {
-    0% {
-      transform: translate(0, 0) scale(1);
-    }
-    50% {
-      transform: translate(-15px, 20px) scale(0.94);
-    }
-    100% {
-      transform: translate(20px, -14px) scale(1.06);
-    }
-  }
-
-  /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .portrait-orb--magenta,
-    .portrait-orb--cyan,
-    .portrait-orb--mauve {
-      animation: none !important;
+    .hero {
+      height: 100svh;
     }
-  }
 
-  /* ── Footer ─────────────────────────────────────────────────── */
-  .hero-footer {
-    position: relative;
-    z-index: 5;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
-
-    @media (--lg) {
-      grid-template-columns: 1.3fr 0.9fr;
-      gap: 3rem;
-    }
-  }
-
-  .hero-bio {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    text-align: left;
-  }
-
-  .hero-heading {
-    font-family: var(--font-heading);
-    font-size: clamp(1.1rem, 1.5vw, 1.5rem);
-    font-weight: 700;
-    color: var(--color-primary);
-  }
-
-  .hero-bio-text {
-    font-family: var(--font-heading);
-    font-size: clamp(0.9rem, 1.2vw, 1.05rem);
-    color: var(--color-text);
-    max-width: 640px;
-    margin: 0;
-  }
-
-  .hero-actions {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    width: 100%;
-    justify-content: flex-end;
-
-    @media (--mobile-only) {
-      flex-direction: column;
-    }
-  }
-
-  .hero-actions .btn svg {
-    transition: transform var(--transition-spring);
-  }
-
-  #hero-contact-btn:hover svg {
-    transform: translate(3px, -3px);
-  }
-
-  #hero-art-btn:hover svg {
-    transform: rotate(-12deg) scale(1.1);
-  }
-
-  /* ── Typing ────────────────────────────────────────────────── */
-  .hero-typing {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-text);
-    font-family: var(--font-code);
-    font-size: clamp(0.6rem, 0.75vw, 0.8rem);
-    min-height: 1.5rem;
-  }
-
-  .hero-typing-prefix {
-    color: var(--color-secondary);
-  }
-
-  .hero-typing-text {
-    color: var(--color-text-muted);
-  }
-
-  .hero-typing-cursor {
-    display: inline-block;
-    width: 6px;
-    height: 1.1em;
-    background: var(--color-secondary);
-    box-shadow: 0 0 8px var(--color-secondary);
-    animation: cursor-blink 0.9s step-end infinite;
-  }
-
-  /* ── Reduced Motion ─────────────────────────────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-    .hero-backdrop,
-    .hero-backdrop-greeting,
-    .portrait,
-    .portrait-orbs {
-      animation: none !important;
-      opacity: 1 !important;
-      filter: none !important;
-      transform: none !important;
+    .cue i {
+      animation: none;
     }
   }
 </style>
 
 <script>
-  const heroSection = document.getElementById("hero");
-  const heroBackdrop = document.getElementById("hero-backdrop");
-  const portrait = document.getElementById("hero-portrait");
-  const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  import { onFrame, onMeasure, docTop, reducedMotion } from "../../scripts/cinema/engine.ts";
+  import { heroLayout, maxNameHeight } from "../../scripts/cinema/hero-layout.ts";
+  import { heroCamera, heroProgress } from "../../scripts/cinema/hero-camera.ts";
+  import { fitFontSize, heroNameWidth } from "../../scripts/cinema/math.ts";
 
-  // ── Cinematic Mouse Parallax ──────────────────────────────────
-  let targetX = 0,
-    targetY = 0;
-  let currentBgX = 0,
-    currentBgY = 0;
-  let currentPortX = 0,
-    currentPortY = 0;
-  let rafId: number | null = null;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const hero = $("hero");
+  const pin = $("hero-pin");
+  const rig = $("hero-rig");
+  const billing = $("hero-billing");
+  const scene = pin.querySelector(".scene") as HTMLElement;
+  const front = $("hero-ly-front");
+  const back = $("hero-ly-back");
+  const dustLayer = $("hero-ly-dust");
+  const w1 = $("hero-w1");
+  const w2 = $("hero-w2");
+  const s1 = w1.querySelector("span") as HTMLElement;
+  const s2 = w2.querySelector("span") as HTMLElement;
+  const hey = $("hero-hey");
+  const port = $("hero-port");
+  const halo = $("hero-halo");
+  const flare = $("hero-flare");
+  const dust = $<HTMLCanvasElement>("hero-dust");
+  const root = document.documentElement;
 
-  if (heroSection && !isReduced && window.innerWidth > 768) {
-    // The loop only runs while the mouse moves or the parallax eases back to rest
-    const startLoop = () => {
-      if (rafId === null) rafId = requestAnimationFrame(renderLoop);
-    };
+  // ── Static depth of each layer, scale-compensated so its resting size is exact ──
+  const PERSPECTIVE = 1000;
+  rig.querySelectorAll<HTMLElement>(".layer").forEach((layer) => {
+    const z = Number(layer.dataset.z);
+    layer.style.transform = `translateZ(${z}px) scale(${((PERSPECTIVE - z) / PERSPECTIVE).toFixed(4)})`;
+  });
 
-    heroSection.addEventListener("mousemove", (e) => {
-      const { left, top, width, height } = heroSection.getBoundingClientRect();
-      targetX = (e.clientX - left) / width - 0.5;
-      targetY = (e.clientY - top) / height - 0.5;
-      startLoop();
-    });
+  let heroTop = 0;
+  let heroH = 0;
+  let pinH = 0;
+  let progress = 0;
+  let mx = 0;
+  let my = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let pointerRaf = 0;
 
-    heroSection.addEventListener("mouseleave", () => {
-      targetX = 0;
-      targetY = 0;
-      startLoop();
-    });
-
-    function renderLoop() {
-      const destBgX = targetX * -30,
-        destBgY = targetY * -20;
-      const destPortX = targetX * 22,
-        destPortY = targetY * 12;
-
-      // Eased all the way to where the mouse is (or back to rest): stop until it moves again
-      if (
-        Math.abs(destBgX - currentBgX) < 0.05 &&
-        Math.abs(destBgY - currentBgY) < 0.05 &&
-        Math.abs(destPortX - currentPortX) < 0.05 &&
-        Math.abs(destPortY - currentPortY) < 0.05
-      ) {
-        rafId = null;
-        return;
-      }
-
-      currentBgX += (destBgX - currentBgX) * 0.07;
-      currentBgY += (destBgY - currentBgY) * 0.07;
-      currentPortX += (destPortX - currentPortX) * 0.07;
-      currentPortY += (destPortY - currentPortY) * 0.07;
-
-      if (heroBackdrop) {
-        heroBackdrop.style.transform = `translate(calc(-50% + ${currentBgX.toFixed(2)}px), calc(-50% + ${currentBgY.toFixed(2)}px))`;
-      }
-
-      if (portrait) {
-        portrait.style.transform = `translate3d(${currentPortX.toFixed(2)}px, ${currentPortY.toFixed(2)}px, 0)`;
-      }
-
-      rafId = requestAnimationFrame(renderLoop);
+  // Advance widths of the two name lines in Notable, in em (measured in Chrome; the "same width" smoke
+  // check fails if the font ever changes). Fitting from these rather than from the rendered text makes
+  // the layout final on the first frame, before Notable has loaded, so nothing jumps when it lands.
+  // If Notable never arrives (web fonts blocked, or still missing after 3s), the lines are fitted to the
+  // fallback text instead.
+  const NOTABLE_EM = new Map([
+    [s1, 4.04], // SHAUN
+    [s2, 6.947], // FISCHMANN
+  ]);
+  let fitToFallback = false;
+  function fit(span: HTMLElement, width: number) {
+    if (fitToFallback) {
+      span.style.fontSize = "100px";
+      span.style.fontSize = `${fitFontSize(span.offsetWidth, width)}px`; // offsetWidth ignores the 3D transforms
+    } else {
+      span.style.fontSize = `${fitFontSize(100 * (NOTABLE_EM.get(span) ?? 1), width)}px`;
     }
   }
 
-  // ── Other theme's portrait ────────────────────────────────────
-  // It stays lazy (and hidden) until the theme toggle is approached, so switching shows it straight away
+  const px = (v: number) => `${v.toFixed(2)}px`;
+
+  function layout() {
+    const fw = pin.clientWidth;
+    const fh = pin.clientHeight;
+    const billingH = billing.offsetHeight;
+
+    // Fit both lines to the full width, then narrow them if that makes the name too tall for the
+    // window (short laptop screens), so the portrait and the billing block never overlap it.
+    let nameWidth = heroNameWidth(fw);
+    fit(s1, nameWidth);
+    fit(s2, nameWidth);
+    const nameH = s1.offsetHeight + s2.offsetHeight * 1.06;
+    const budget = maxNameHeight(fh, billingH);
+    if (nameH > budget) {
+      nameWidth *= budget / nameH;
+      fit(s1, nameWidth);
+      fit(s2, nameWidth);
+    }
+
+    const l = heroLayout({
+      fw,
+      fh,
+      h1: s1.offsetHeight,
+      h2: s2.offsetHeight,
+      billingH,
+      nameWidth,
+    });
+
+    w1.style.left = px(l.x0);
+    w1.style.top = px(l.Y0);
+    w2.style.left = px(l.x0);
+    w2.style.top = px(l.line2Top);
+    hey.style.left = px(l.x0 + s1.offsetHeight * 0.06);
+    hey.style.top = px(l.Y0 - hey.offsetHeight * 0.72);
+    Object.assign(port.style, { width: px(l.PH), height: px(l.PH), left: px(l.portLeft), top: px(l.portTop) });
+    Object.assign(halo.style, {
+      width: px(l.haloSize),
+      height: px(l.haloSize),
+      left: px(l.haloLeft),
+      top: px(l.haloTop),
+    });
+    flare.style.top = px(l.flareTop);
+
+    heroTop = docTop(hero);
+    heroH = hero.offsetHeight;
+    pinH = fh;
+    apply();
+    pin.classList.add("is-set");
+  }
+
+  function apply() {
+    const c = heroCamera(reducedMotion ? 0 : progress, mx, my);
+    if (!reducedMotion) {
+      rig.style.transform = `translateZ(${c.rigZ.toFixed(1)}px) rotateX(${c.rotX.toFixed(3)}deg) rotateY(${c.rotY.toFixed(3)}deg)`;
+    }
+    front.style.opacity = c.frontOpacity.toFixed(3);
+    back.style.opacity = c.backOpacity.toFixed(3);
+    dustLayer.style.opacity = c.dustOpacity.toFixed(3);
+    billing.style.opacity = c.billingOpacity.toFixed(3);
+    billing.style.transform = `translateY(${c.billingY.toFixed(1)}px)`;
+    // Fade the scene itself (not a panel over it) so the starfield behind stays continuous
+    scene.style.opacity = (1 - c.fade).toFixed(3);
+  }
+
+  onMeasure(layout);
+  // Lay out now rather than on the engine's first measure, which only starts with the page's last script
+  layout();
+
+  // ── The name lines show once Notable can draw them (they are hidden until then, see the CSS) ──
+  const notableLoaded = () =>
+    [...document.fonts].some(
+      (f) => /^["']?Notable/.test(f.family) && !f.family.includes("fallback") && f.status === "loaded",
+    );
+  Promise.race([
+    document.fonts.load(`100px ${getComputedStyle(s1).fontFamily}`, "SHAUNFISCHMAN").catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]).then(() => {
+    if (!notableLoaded()) {
+      fitToFallback = true;
+      layout();
+    }
+    pin.classList.add("has-name");
+  });
+  // Notable arriving after the fallback took over gets its exact fit back
+  document.fonts.addEventListener("loadingdone", () => {
+    if (fitToFallback && notableLoaded()) {
+      fitToFallback = false;
+      layout();
+    }
+  });
+
+  // ── The portrait steps aside so the whole name shows ──
+  // Mouse: while the pointer really moves over Shaun (a resting cursor under a page that loads or scrolls
+  // doesn't count). Touch and pen: a tap sets it aside, another brings it back. The press records the
+  // pointer type because older Safari and Firefox fire click as a plain MouseEvent, without one.
+  let pressedWith = "mouse";
+  port.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse") port.classList.add("is-aside");
+  });
+  port.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") port.classList.remove("is-aside");
+  });
+  port.addEventListener("pointerdown", (e) => (pressedWith = e.pointerType));
+  port.addEventListener("click", () => {
+    if (pressedWith !== "mouse") port.classList.toggle("is-aside");
+  });
+
+  onFrame((scrollY) => {
+    if (reducedMotion) return;
+    // Pinned distance is the section minus the pin's own height (its min-height can exceed the
+    // viewport on landscape phones), so the push-in always completes before the frame releases
+    progress = heroProgress(scrollY, heroTop, heroH, pinH);
+    apply();
+  });
+
+  // ── Pointer turns the camera (eases, then stops when settled) ──
+  function pointerTick() {
+    mx += (targetX - mx) * 0.06;
+    my += (targetY - my) * 0.06;
+    apply();
+    pointerRaf =
+      Math.abs(targetX - mx) > 0.0008 || Math.abs(targetY - my) > 0.0008 ? requestAnimationFrame(pointerTick) : 0;
+  }
+
+  if (!reducedMotion) {
+    pin.addEventListener("pointermove", (e) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (!pointerRaf) pointerRaf = requestAnimationFrame(pointerTick);
+    });
+  }
+
+  // ── Foreground dust: soft bokeh on the closest layer, drawn only while the hero is visible ──
+  const dctx = dust.getContext("2d");
+  let motes: { x: number; y: number; r: number; a: number; vy: number; vx: number; ph: number }[] = [];
+  let dw = 0;
+  let dh = 0;
+  let heroVisible = true;
+  let dustRaf = 0;
+  let dustLast = 0;
+
+  function makeDust() {
+    if (!dctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dw = dust.clientWidth;
+    dh = dust.clientHeight;
+    dust.width = Math.round(dw * dpr);
+    dust.height = Math.round(dh * dpr);
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    motes = Array.from({ length: Math.round((dw * dh) / 52000) }, () => ({
+      x: Math.random() * dw,
+      y: Math.random() * dh,
+      r: 1.5 + Math.random() * Math.random() * 16,
+      a: 0.05 + Math.random() * 0.3,
+      vy: 4 + Math.random() * 12,
+      vx: (Math.random() - 0.5) * 6,
+      ph: Math.random() * 6.28,
+    }));
+  }
+
+  function drawDust(t: number, dt: number) {
+    if (!dctx) return;
+    dctx.clearRect(0, 0, dw, dh);
+    const rgb = getComputedStyle(root).getPropertyValue("--cine-dust").trim();
+    for (const m of motes) {
+      m.y -= m.vy * dt;
+      m.x += m.vx * dt + Math.sin(t * 0.0004 + m.ph) * 0.15;
+      if (m.y < -20) {
+        m.y = dh + 20;
+        m.x = Math.random() * dw;
+      }
+      const g = dctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+      g.addColorStop(0, `rgba(${rgb},${m.a})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      dctx.fillStyle = g;
+      dctx.beginPath();
+      dctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      dctx.fill();
+    }
+  }
+
+  function dustLoop(t: number) {
+    const dt = Math.min(0.05, (t - dustLast) / 1000);
+    dustLast = t;
+    drawDust(t, dt);
+    dustRaf = heroVisible && !document.hidden ? requestAnimationFrame(dustLoop) : 0;
+  }
+
+  function kickDust() {
+    if (reducedMotion || dustRaf || !heroVisible || document.hidden) return;
+    dustLast = performance.now();
+    dustRaf = requestAnimationFrame(dustLoop);
+  }
+
+  makeDust();
+  drawDust(0, 0);
+  new IntersectionObserver((entries) => {
+    heroVisible = entries[0].isIntersecting;
+    kickDust();
+  }).observe(pin);
+  document.addEventListener("visibilitychange", kickDust);
+  onMeasure(makeDust);
+
+  // ── Other theme's portrait: stays lazy until the theme toggle is approached ──
   const loadAllPortraits = () => {
     document.querySelectorAll<HTMLImageElement>(".portrait-img").forEach((img) => (img.loading = "eager"));
   };
-  document.querySelectorAll("#theme-toggle, #mobile-theme-toggle").forEach((btn) => {
-    ["pointerenter", "focus", "touchstart"].forEach((type) =>
-      btn.addEventListener(type, loadAllPortraits, { once: true, passive: true }),
-    );
-  });
-
-  // ── Scroll Parallax ───────────────────────────────────────────
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!heroSection || isReduced) return;
-      const scrollY = window.scrollY;
-      const heroHeight = heroSection.offsetHeight || 700;
-      const progress = Math.min(scrollY / (heroHeight * 0.75), 1);
-
-      if (portrait) {
-        portrait.style.opacity = Math.max(1 - progress * 1.3, 0).toFixed(3);
-        portrait.style.transform = `translate3d(0, ${(scrollY * 0.18).toFixed(2)}px, 0)`;
-      }
-    },
-    { passive: true },
+  const themeBtn = document.getElementById("theme-toggle");
+  ["pointerenter", "focus", "touchstart"].forEach((type) =>
+    themeBtn?.addEventListener(type, loadAllPortraits, { once: true, passive: true }),
   );
 
-  // ── Typing Effect ─────────────────────────────────────────────
-  const phrases: Record<string, string[]> = {
-    en: [
-      "Partnership Manager @ Apimo",
-      "Senior PHP Developer",
-      "12+ Years in PropTech & CRM",
-      "AI Enthusiast @ Shaun.AI",
-      "Enjoying an ice cold coffee ☕️",
-    ],
-    fr: [
-      "Partnership Manager @ Apimo",
-      "Développeur PHP Senior",
-      "12+ ans en PropTech & CRM",
-      "Passionné d'IA @ Shaun.AI",
-      "Savourant un café glacé ☕️",
-    ],
-  };
-
-  const typingEl = document.getElementById("typing-text");
-  if (typingEl) {
-    const heroSec = document.getElementById("hero");
-    let lang = (heroSec?.getAttribute("data-lang") || document.documentElement.lang || "en") as keyof typeof phrases;
-    let phraseIdx = 0,
-      charIdx = 0,
-      deleting = false;
-
-    function tick() {
-      lang = (heroSec?.getAttribute("data-lang") || document.documentElement.lang || "en") as keyof typeof phrases;
-      const list = phrases[lang] || phrases["en"];
-      const phrase = list[phraseIdx % list.length];
-
-      if (!deleting) {
-        charIdx++;
-        typingEl.textContent = phrase.slice(0, charIdx);
-        if (charIdx >= phrase.length) {
-          deleting = true;
-          window.setTimeout(tick, 2200);
-          return;
-        }
-        window.setTimeout(tick, 55);
-      } else {
-        charIdx--;
-        typingEl.textContent = phrase.slice(0, charIdx);
-        if (charIdx === 0) {
-          deleting = false;
-          phraseIdx = (phraseIdx + 1) % list.length;
-          window.setTimeout(tick, 350);
-          return;
-        }
-        window.setTimeout(tick, 25);
-      }
-    }
-    window.setTimeout(tick, 600);
-  }
-
-  // ── Jump Straight to Bottom for Contact CTA ────────────────
-  const contactBtn = document.getElementById("hero-contact-btn");
-  if (contactBtn) {
-    contactBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
-    });
-  }
+  // ── "Connect with me" jumps straight to the finale ──
+  document.getElementById("hero-contact-btn")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  });
 </script>

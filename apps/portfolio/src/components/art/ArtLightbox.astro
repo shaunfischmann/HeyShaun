@@ -1,0 +1,645 @@
+---
+// Shared artwork lightbox (holographic card, flip navigation, zoom).
+// Open it from anywhere with:
+//   window.dispatchEvent(new CustomEvent("artlightbox:open", { detail: { id, ids? } }))
+// `ids` sets the prev/next order (e.g. the shuffled grid order); otherwise the artworks order is used.
+import { X, ChevronLeft, ChevronRight } from "@lucide/astro";
+import type { Translations } from "../../i18n/utils";
+import type { Artwork } from "../../lib/artworks";
+
+interface Props {
+  artworks: Artwork[];
+  t: Translations;
+}
+
+const { artworks, t } = Astro.props;
+---
+
+<script type="application/json" id="artworks-json" set:html={JSON.stringify(artworks)} />
+
+<!-- Lightbox Modal -->
+<div id="art-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+  <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+  <div class="lightbox-inner glass">
+    <button class="lightbox-close" id="lightbox-close" aria-label={t.art.aria_close}>
+      <X color="#fff" width="24" height="24" />
+    </button>
+
+    <div class="lb-holo-scene">
+      <div class="lb-holo-card" id="lb-holo-card">
+        <div class="lb-flip-inner" id="lb-flip-inner">
+          <div id="lightbox-placeholder" class="lightbox-placeholder"></div>
+
+          <!-- Lightbox Specular Glare Highlight -->
+          <div class="holo-glare" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox-info">
+      <h3 id="lightbox-title" class="lightbox-title"></h3>
+      <p id="lightbox-category" class="lightbox-cat"></p>
+    </div>
+
+    <div class="lightbox-nav">
+      <button class="lb-nav-btn" id="lb-prev" aria-label={t.art.aria_prev}>
+        <ChevronLeft color="#fff" width="24" height="24" />
+      </button>
+      <button class="lb-nav-btn" id="lb-next" aria-label={t.art.aria_next}>
+        <ChevronRight color="#fff" width="24" height="24" />
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* =============================================
+     STRONGER HOLOGRAPHIC FOIL LAYERS
+  ============================================= */
+
+  /* Mobile: glare effect is hover-only; no use on touch screens. */
+  @media (--mobile-only) {
+    .holo-glare {
+      display: none;
+    }
+  }
+
+  /* Specular Glare Highlight */
+  .holo-glare {
+    position: absolute;
+    inset: -25%;
+    z-index: 4;
+    pointer-events: none;
+
+    background: radial-gradient(
+      farthest-corner ellipse at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0) 60%
+    );
+
+    opacity: calc(var(--intensity, 0) * 0.8);
+    mix-blend-mode: overlay;
+    transition: opacity 0.3s ease;
+  }
+
+  /* =============================================
+     EXPANDED LIGHTBOX MODAL
+  ============================================= */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 9, 13, 0.92);
+    backdrop-filter: blur(16px);
+  }
+
+  .lightbox-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    width: 92vw;
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    animation: lb-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes lb-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-full);
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast),
+      transform var(--transition-fast);
+    z-index: 10;
+  }
+
+  .lightbox-close:hover {
+    color: var(--color-text);
+    background: rgba(255, 255, 255, 0.18);
+    transform: scale(1.05);
+  }
+
+  .lb-holo-scene {
+    perspective: 1200px;
+    perspective-origin: center center;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .lb-holo-card.is-landscape {
+    width: 100%;
+    max-width: 960px;
+    max-height: 75vh;
+    aspect-ratio: 16 / 10;
+  }
+
+  .lb-holo-card.is-portrait {
+    height: 78vh;
+    max-width: 620px;
+    aspect-ratio: 3 / 4;
+  }
+
+  .lb-holo-card.is-square {
+    width: 100%;
+    max-height: 75vh;
+    max-width: 740px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .lb-holo-card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--glow-primary);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    cursor: zoom-in;
+
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    --intensity: 0;
+
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.12s ease,
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
+  }
+
+  .lb-holo-card.is-zoomed {
+    cursor: zoom-out;
+  }
+
+  .lb-holo-card.is-resting {
+    transition:
+      transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
+  }
+
+  .lb-holo-card:hover {
+    border-color: var(--color-primary);
+    box-shadow:
+      0 35px 90px -20px rgba(0, 0, 0, 0.8),
+      0 0 40px var(--glow-primary);
+  }
+
+  .lb-flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  .lb-flip-inner.is-flipping {
+    animation: lb-flip 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes lb-flip {
+    0% {
+      transform: rotateY(0deg);
+    }
+    45% {
+      transform: rotateY(90deg);
+      opacity: 0.3;
+    }
+    55% {
+      transform: rotateY(270deg);
+      opacity: 0.3;
+    }
+    100% {
+      transform: rotateY(360deg);
+    }
+  }
+
+  .lb-flip-inner.is-entering {
+    animation: lb-enter-flip 0.65s cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+
+  @keyframes lb-enter-flip {
+    0% {
+      transform: rotateY(-180deg);
+      opacity: 0;
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      transform: rotateY(0deg);
+    }
+  }
+
+  .lightbox-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .lightbox-placeholder :global(.lb-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    transform-origin: center center;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+  }
+
+  .lb-holo-card.is-zoomed .lightbox-placeholder :global(.lb-img) {
+    cursor: zoom-out;
+    transform: scale(2.25);
+  }
+
+  .lightbox-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .lightbox-title {
+    font-size: 1.35rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .lightbox-cat {
+    font-size: 0.85rem;
+    color: var(--color-secondary);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lightbox-nav {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .lb-nav-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-full);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition:
+      color var(--transition-base),
+      background var(--transition-base),
+      border-color var(--transition-base),
+      transform var(--transition-base);
+  }
+
+  .lb-nav-btn:hover {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+    background: rgba(108, 92, 231, 0.2);
+    transform: scale(1.05);
+  }
+</style>
+
+<script>
+  type LightboxArtwork = {
+    id: string;
+    title: string;
+    src?: string;
+    lightboxSrc?: string;
+    orientation?: string;
+    gradientIdx: number;
+  };
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const allArtworks: LightboxArtwork[] = JSON.parse(document.getElementById("artworks-json")?.textContent || "[]");
+  let activeArtworks: LightboxArtwork[] = allArtworks;
+  let returnFocus: HTMLElement | null = null;
+
+  // Lightbox Modal Logic
+  let currentIndex = 0;
+  let isFlipping = false;
+  let isZoomed = false;
+
+  const lightbox = document.getElementById("art-lightbox");
+  const lbTitle = document.getElementById("lightbox-title");
+  const lbCat = document.getElementById("lightbox-category");
+  const lbPlaceholder = document.getElementById("lightbox-placeholder") as HTMLElement | null;
+  const lbHoloCard = document.getElementById("lb-holo-card") as HTMLElement | null;
+  const lbFlipInner = document.getElementById("lb-flip-inner") as HTMLElement | null;
+
+  const gradients = [
+    "linear-gradient(135deg, #1a0a2e, #2d1065, #0d2645)",
+    "linear-gradient(135deg, #0a1628, #0c4a6e, #064e3b)",
+    "linear-gradient(135deg, #1a0f27, #4c1d95, #831843)",
+    "linear-gradient(135deg, #0f1729, #1e3a5f, #0f3460)",
+    "linear-gradient(135deg, #0d1f2d, #134e4a, #1e3a5f)",
+    "linear-gradient(135deg, #2d0b3b, #5b21b6, #1e1b4b)",
+  ];
+
+  function resetZoom() {
+    isZoomed = false;
+    lbHoloCard?.classList.remove("is-zoomed");
+    const img = lbPlaceholder?.querySelector<HTMLImageElement>(".lb-img");
+    if (img) {
+      img.style.transformOrigin = "center center";
+    }
+  }
+
+  function toggleZoom(e?: MouseEvent) {
+    isZoomed = !isZoomed;
+    lbHoloCard?.classList.toggle("is-zoomed", isZoomed);
+    const img = lbPlaceholder?.querySelector<HTMLImageElement>(".lb-img");
+    if (isZoomed && e && lbHoloCard && img) {
+      const rect = lbHoloCard.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      img.style.transformOrigin = `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`;
+    } else if (!isZoomed && img) {
+      img.style.transformOrigin = "center center";
+    }
+  }
+
+  function setLbContent(idx: number) {
+    const art = activeArtworks[idx];
+    if (!art) return;
+
+    if (lbTitle) lbTitle.textContent = art.title;
+    if (lbCat) lbCat.textContent = "Generative Art by Shaun.ai";
+
+    if (lbHoloCard) {
+      lbHoloCard.classList.remove("is-landscape", "is-portrait", "is-square");
+      const orientation = art.orientation || "landscape";
+      lbHoloCard.classList.add(`is-${orientation}`);
+    }
+
+    if (!lbPlaceholder) return;
+    const imageToDisplay = art.lightboxSrc || art.src;
+    if (imageToDisplay) {
+      lbPlaceholder.style.background = "";
+      lbPlaceholder.innerHTML = `<img src="${imageToDisplay}" alt="${art.title}" class="lb-img" loading="eager" />`;
+    } else {
+      lbPlaceholder.innerHTML = "";
+      lbPlaceholder.style.background = gradients[art.gradientIdx] ?? gradients[0];
+    }
+    resetZoom();
+  }
+
+  function openLightbox(idx: number) {
+    currentIndex = idx;
+    setLbContent(idx);
+    lightbox?.removeAttribute("hidden");
+    document.body.style.overflow = "hidden";
+    resetZoom();
+
+    if (lbFlipInner && !prefersReducedMotion) {
+      lbFlipInner.classList.remove("is-flipping", "is-entering");
+      void lbFlipInner.offsetWidth;
+      lbFlipInner.classList.add("is-entering");
+      lbFlipInner.addEventListener(
+        "animationend",
+        () => {
+          lbFlipInner?.classList.remove("is-entering");
+        },
+        { once: true },
+      );
+    }
+    attachLbHolo();
+  }
+
+  function navigateLightbox(idx: number) {
+    if (isFlipping) return;
+    resetZoom();
+
+    if (!lbFlipInner || prefersReducedMotion) {
+      currentIndex = idx;
+      setLbContent(idx);
+      return;
+    }
+
+    isFlipping = true;
+    lbFlipInner.classList.remove("is-flipping", "is-entering");
+    void lbFlipInner.offsetWidth;
+    lbFlipInner.classList.add("is-flipping");
+
+    setTimeout(() => {
+      currentIndex = idx;
+      setLbContent(idx);
+    }, 230);
+
+    lbFlipInner.addEventListener(
+      "animationend",
+      () => {
+        lbFlipInner?.classList.remove("is-flipping");
+        isFlipping = false;
+      },
+      { once: true },
+    );
+  }
+
+  function closeLightbox() {
+    const wasOpen = !lightbox?.hasAttribute("hidden");
+    lightbox?.setAttribute("hidden", "");
+    document.body.style.overflow = "";
+    resetZoom();
+    if (lbHoloCard) {
+      lbHoloCard.style.setProperty("--intensity", "0");
+      lbHoloCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+    }
+    // Give focus back to whatever opened the lightbox (a grid card or a Drift card)
+    if (wasOpen) returnFocus?.focus();
+    returnFocus = null;
+  }
+
+  let lbHoloAttached = false;
+  let lbRafId: number | null = null;
+  let lbTargetRx = 0,
+    lbTargetRy = 0,
+    lbTargetMx = 50,
+    lbTargetMy = 50;
+  let lbCurrentRx = 0,
+    lbCurrentRy = 0,
+    lbCurrentMx = 50,
+    lbCurrentMy = 50;
+  let lbIsHovered = false;
+  const LB_MAX_TILT = 16;
+
+  function lbLerp(a: number, b: number, t: number) {
+    return a + (b - a) * t;
+  }
+
+  function lbAnimate() {
+    const t = lbIsHovered ? 0.12 : 0.05;
+    lbCurrentRx = lbLerp(lbCurrentRx, lbTargetRx, t);
+    lbCurrentRy = lbLerp(lbCurrentRy, lbTargetRy, t);
+    lbCurrentMx = lbLerp(lbCurrentMx, lbTargetMx, t);
+    lbCurrentMy = lbLerp(lbCurrentMy, lbTargetMy, t);
+
+    const prevIntensity = parseFloat(lbHoloCard?.style.getPropertyValue("--intensity") || "0");
+    const targetIntensity = lbIsHovered ? 1 : 0;
+    const intensity = lbLerp(prevIntensity, targetIntensity, 0.08);
+
+    if (!lbHoloCard) return;
+    lbHoloCard.style.setProperty("--rx", `${lbCurrentRx}deg`);
+    lbHoloCard.style.setProperty("--ry", `${lbCurrentRy}deg`);
+    lbHoloCard.style.setProperty("--mx", `${lbCurrentMx}%`);
+    lbHoloCard.style.setProperty("--my", `${lbCurrentMy}%`);
+    lbHoloCard.style.setProperty("--intensity", String(intensity));
+    lbHoloCard.style.transform = `rotateX(${lbCurrentRx}deg) rotateY(${lbCurrentRy}deg) scale3d(${lbIsHovered ? 1.02 : 1}, ${lbIsHovered ? 1.02 : 1}, 1)`;
+
+    const hasSettled =
+      Math.abs(lbCurrentRx - lbTargetRx) < 0.01 &&
+      Math.abs(lbCurrentRy - lbTargetRy) < 0.01 &&
+      Math.abs(intensity - targetIntensity) < 0.005;
+
+    if (!hasSettled || lbIsHovered) {
+      lbRafId = requestAnimationFrame(lbAnimate);
+    } else {
+      lbRafId = null;
+    }
+  }
+
+  function lbStartAnim() {
+    if (lbRafId === null) lbRafId = requestAnimationFrame(lbAnimate);
+  }
+
+  function attachLbHolo() {
+    if (lbHoloAttached || !lbHoloCard) return;
+    lbHoloAttached = true;
+
+    // Click to zoom in / out
+    lbHoloCard.addEventListener("click", (e: MouseEvent) => {
+      toggleZoom(e);
+    });
+
+    lbHoloCard.addEventListener("mousemove", (e: MouseEvent) => {
+      const rect = lbHoloCard!.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+
+      // If zoomed in: pan the image with cursor and skip 3D tilt
+      if (isZoomed) {
+        const img = lbPlaceholder?.querySelector<HTMLImageElement>(".lb-img");
+        if (img) {
+          img.style.transformOrigin = `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`;
+        }
+        return;
+      }
+
+      if (prefersReducedMotion) return;
+
+      lbTargetRy = (x - 0.5) * LB_MAX_TILT * 2;
+      lbTargetRx = -(y - 0.5) * LB_MAX_TILT * 2;
+      lbTargetMx = x * 100;
+      lbTargetMy = y * 100;
+      if (!lbIsHovered) {
+        lbIsHovered = true;
+        lbHoloCard!.classList.remove("is-resting");
+      }
+      lbStartAnim();
+    });
+
+    lbHoloCard.addEventListener("mouseleave", () => {
+      if (!isZoomed && !prefersReducedMotion) {
+        lbIsHovered = false;
+        lbTargetRx = 0;
+        lbTargetRy = 0;
+        lbTargetMx = 50;
+        lbTargetMy = 50;
+        lbHoloCard!.classList.add("is-resting");
+        lbStartAnim();
+      }
+    });
+  }
+
+  window.addEventListener("artlightbox:open", (e) => {
+    const { id, ids } = (e as CustomEvent<{ id: string; ids?: string[] }>).detail;
+    const byId = new Map(allArtworks.map((a) => [a.id, a]));
+    activeArtworks = ids ? ids.map((i) => byId.get(i)).filter((a): a is LightboxArtwork => Boolean(a)) : allArtworks;
+    const index = Math.max(
+      0,
+      activeArtworks.findIndex((a) => a.id === id),
+    );
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    openLightbox(index);
+    document.getElementById("lightbox-close")?.focus();
+  });
+
+  document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
+  document.getElementById("lightbox-backdrop")?.addEventListener("click", closeLightbox);
+
+  document.getElementById("lb-prev")?.addEventListener("click", () => {
+    navigateLightbox((currentIndex - 1 + activeArtworks.length) % activeArtworks.length);
+  });
+  document.getElementById("lb-next")?.addEventListener("click", () => {
+    navigateLightbox((currentIndex + 1) % activeArtworks.length);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox?.hasAttribute("hidden")) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") navigateLightbox((currentIndex - 1 + activeArtworks.length) % activeArtworks.length);
+      if (e.key === "ArrowRight") navigateLightbox((currentIndex + 1) % activeArtworks.length);
+    }
+  });
+
+  // ── View-transition cleanup ──────────────────────────────────────
+  document.addEventListener("astro:before-swap", () => {
+    // Cancel all per-card rAF handles
+    document.querySelectorAll<HTMLElement>(".holo-card").forEach((card) => {
+      if (lbRafId !== null) {
+        cancelAnimationFrame(lbRafId);
+        lbRafId = null;
+      }
+    });
+    // Close lightbox cleanly before swap
+    closeLightbox();
+  });
+</script>

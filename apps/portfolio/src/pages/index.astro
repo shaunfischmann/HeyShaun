@@ -1,8 +1,8 @@
 ---
 // Root redirect — detects browser language and sends to /en/ or /fr/
+import { yearsAtApimo } from "../lib/facts.ts";
 const title = "Shaun Fischmann — Partnership Manager & Web Developer";
-const description =
-  "Technical Partnership Manager and Senior Web Developer with 12+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.";
+const description = `Technical Partnership Manager and Senior Web Developer with ${yearsAtApimo()}+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.`;
 const site = "https://heyshaun.fr";
 const ogImage = `${site}/og-image.jpg`;
 ---

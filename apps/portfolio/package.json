@@ -7,15 +7,20 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.0",
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/sitemap": "^3.7.4",
     "@heyshaun/design-tokens": "workspace:*",
     "@heyshaun/utils": "workspace:*",
     "@lucide/astro": "^1.58.0",
-    "astro": "^7.4.0",
+    "astro": "^7.4.7",
     "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
   }
 }

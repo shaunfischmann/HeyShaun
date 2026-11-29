@@ -12,292 +12,167 @@ export interface Props {
 const { lang = "en", isHomepage = true, currentPath = "" } = Astro.props;
 const t = getTranslations(lang);
 
-// Define navigation links: use direct `#id` on the home page for native smooth scrolling
+// Chapters carry Roman numerals; Contact is the finale and has none.
 const navLinks = [
-  { href: isHomepage ? "#about" : `/${lang}/#about`, label: t.nav.about, id: "about", num: "01" },
-  {
-    href: isHomepage ? "#timeline" : `/${lang}/#timeline`,
-    label: t.nav.timeline,
-    id: "timeline",
-    num: "02",
-  },
-  { href: isHomepage ? "#art" : `/${lang}/#art`, label: t.nav.art, id: "art", num: "03" },
-  {
-    href: isHomepage ? "#contact" : `/${lang}/#contact`,
-    label: t.nav.contact,
-    id: "contact",
-    num: "04",
-  },
-];
+  { id: "about", label: t.nav.about, num: "I" },
+  { id: "timeline", label: t.nav.timeline, num: "II" },
+  { id: "art", label: t.nav.art, num: "III" },
+  { id: "contact", label: t.nav.contact, num: "" },
+].map((link) => ({ ...link, href: isHomepage ? `#${link.id}` : `/${lang}/#${link.id}` }));
 
 const enTarget = `/en${currentPath === "/" ? "/" : `${currentPath}/`}`;
 const frTarget = `/fr${currentPath === "/" ? "/" : `${currentPath}/`}`;
 ---
 
-<nav id="site-nav" class={isHomepage ? "is-homepage" : ""} role="navigation" aria-label="Main Navigation">
-  <!-- Fixed Top-Left Logo -->
-  <a
-    href={isHomepage ? "#hero" : `/${lang}/`}
-    class="corner-logo"
-    id="brand-logo-link"
-    aria-label="Shaun Fischmann — Home"
-  >
-    <span class="brand-logo-wrap">
-      <img src="/sf-logo.svg" alt="Shaun Fischmann logo" class="brand-logo brand-logo--normal" width="88" height="58" />
-      <img
-        src="/sf-logo-glitch.svg"
-        alt=""
-        class="brand-logo brand-logo--glitch"
-        width="88"
-        height="58"
-        aria-hidden="true"
-      />
-    </span>
-  </a>
-
-  <!-- Desktop Top Right Controls (Language Switcher + Light/Dark Theme Toggle) -->
-  <div class="top-controls-bar">
-    <!-- Language Toggle Pill -->
-    <div class="lang-pill" role="group" aria-label="Language selector">
+<nav id="site-nav" class={isHomepage ? "is-homepage" : ""} aria-label="Main Navigation">
+  <div class="bar-wrap">
+    <div class="bar">
       <a
-        href={enTarget}
-        class={`lang-pill__btn ${lang === "en" ? "active" : ""}`}
-        data-lang="en"
-        aria-label="Switch to English"
+        href={isHomepage ? "#hero" : `/${lang}/`}
+        class="corner-logo"
+        id="brand-logo-link"
+        aria-label="Shaun Fischmann — Home"
       >
-        EN
+        <span class="brand-logo-wrap">
+          <img
+            src="/sf-logo.svg"
+            alt="Shaun Fischmann logo"
+            class="brand-logo brand-logo--normal"
+            width="46"
+            height="30"
+          />
+          <img
+            src="/sf-logo-glitch.svg"
+            alt=""
+            class="brand-logo brand-logo--glitch"
+            width="46"
+            height="30"
+            aria-hidden="true"
+          />
+        </span>
       </a>
-      <a
-        href={frTarget}
-        class={`lang-pill__btn ${lang === "fr" ? "active" : ""}`}
-        data-lang="fr"
-        aria-label="Passer en français"
-      >
-        FR
-      </a>
-    </div>
 
-    <!-- Theme Toggle Button -->
-    <button id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle dark/light mode">
-      <Sun class="sun-icon" size="20" color="currentColor" stroke-width="2" />
-      <Moon class="moon-icon" size="20" color="currentColor" stroke-width="2" />
-    </button>
-  </div>
-
-  <!-- Minimalist Left Side Navigation -->
-  {
-    isHomepage && (
-      <aside class="side-menu" aria-label="Section navigation">
-        <ul class="nav-list" role="list">
-          {navLinks.map((link, index) => {
-            return (
-              <li>
-                <a href={link.href} class={`nav-item ${index === 0 ? "active" : ""}`} data-section={link.id}>
-                  <span class="nav-num" aria-hidden="true">
-                    {link.num}
-                  </span>
-                  <span class="nav-label">
-                    {link.label}
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
-    )
-  }
-
-  <!-- Mobile / Tablet Top Bar (Active under 1180px screen width) -->
-  <div class="mobile-bar">
-    <a href={isHomepage ? "#hero" : `/${lang}/#hero`} class="mobile-brand-title" aria-label="Shaun Fischmann — Home">
-      <img src="/sf-logo.svg" alt="SF" class="mobile-logo" width="60" height="40" />
-    </a>
-    <div class="mobile-right">
-      <!-- Mobile Language Toggle -->
-      <div class="lang-pill" role="group" aria-label="Language selector">
-        <a href={enTarget} class={`lang-pill__btn ${lang === "en" ? "active" : ""}`} data-lang="en" aria-label="EN">
-          EN
-        </a>
-        <a href={frTarget} class={`lang-pill__btn ${lang === "fr" ? "active" : ""}`} data-lang="fr" aria-label="FR">
-          FR
-        </a>
-      </div>
-
-      <button id="mobile-theme-toggle" class="theme-btn" aria-label="Toggle theme">
-        <Sun class="sun-icon" size="20" color="currentColor" stroke-width="2" />
-        <Moon class="moon-icon" size="20" color="currentColor" stroke-width="2" />
-      </button>
-
-      <button id="nav-toggle" class="mobile-toggle-btn" aria-expanded="false" aria-label="Toggle navigation">
-        <Menu class="icon-open" size="20" color="currentColor" stroke-width="2" />
-        <X class="icon-close" size="20" color="currentColor" stroke-width="2" />
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile Drawer -->
-  <div id="mobile-menu" class="mobile-menu" hidden>
-    <ul class="nav-list mobile-nav-list" role="list">
-      {
-        navLinks.map((link, index) => {
-          return (
+      <ul class="links" role="list">
+        {
+          navLinks.map((link) => (
             <li>
-              <a href={link.href} class={`nav-item mobile-item ${index === 0 ? "active" : ""}`} data-section={link.id}>
-                <span class="nav-num" aria-hidden="true">
-                  {link.num}
-                </span>
-                <span class="nav-label">
-                  {link.label}
-                </span>
+              <a href={link.href} class="nav-link" data-section={link.id}>
+                {link.num && <i>{link.num}</i>}
+                {link.label}
               </a>
             </li>
-          );
-        })
-      }
-    </ul>
+          ))
+        }
+      </ul>
+
+      <div class="controls">
+        <div class="lang-pill" role="group" aria-label="Language selector">
+          <a
+            href={enTarget}
+            class={`lang-pill__btn ${lang === "en" ? "active" : ""}`}
+            data-lang="en"
+            aria-label="Switch to English">EN</a
+          >
+          <a
+            href={frTarget}
+            class={`lang-pill__btn ${lang === "fr" ? "active" : ""}`}
+            data-lang="fr"
+            aria-label="Passer en français">FR</a
+          >
+        </div>
+
+        <button id="theme-toggle" class="round-btn" aria-label="Toggle theme" title="Toggle dark/light mode">
+          <Sun class="sun-icon" size="18" color="currentColor" stroke-width="2" />
+          <Moon class="moon-icon" size="18" color="currentColor" stroke-width="2" />
+        </button>
+
+        <button
+          id="nav-toggle"
+          class="round-btn menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation"
+        >
+          <Menu class="icon-open" size="18" color="currentColor" stroke-width="2" />
+          <X class="icon-close" size="18" color="currentColor" stroke-width="2" />
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <ul role="list">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a href={link.href} class="mobile-item" data-section={link.id}>
+                {link.num && <i>{link.num}</i>}
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </nav>
 
 <style>
-  /* ── Top-Right Controls Bar (Lang Pill + Theme Toggle) ── */
-  .top-controls-bar {
+  #site-nav {
     position: fixed;
-    top: 1.25rem;
-    right: 1.5rem;
-    z-index: 100;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    pointer-events: none;
+  }
+
+  .bar-wrap {
+    max-width: calc(1240px + 2 * clamp(16px, 4vw, 40px));
+    margin-inline: auto;
+    padding-left: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 4vw, 40px), env(safe-area-inset-right, 0px));
+  }
+
+  .bar {
+    pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem;
-    border-radius: var(--radius-full);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--neu-shadow-outset);
-  }
-
-  /* ── Language Toggle Pill ───────────────────────────────────── */
-  .lang-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    background: var(--glass-bg);
-    border-radius: var(--radius-full);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-  }
-
-  .lang-pill__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.375rem 0.75rem;
-    border-radius: var(--radius-full);
-    font-family: var(--font-heading);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    gap: 12px;
+    height: 58px;
+    padding: 0 8px 0 14px;
+    border-radius: 999px;
     border: 1px solid transparent;
-    background: transparent;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    cursor: pointer;
     transition:
-      color var(--transition-fast),
-      background-color var(--transition-fast),
-      box-shadow var(--transition-fast),
-      transform var(--transition-fast);
+      background-color 0.4s,
+      border-color 0.4s,
+      backdrop-filter 0.4s;
   }
 
-  .lang-pill__btn.active {
-    background: var(--color-primary);
-    color: #fff;
-    box-shadow:
-      0 2px 8px var(--glow-primary),
-      inset 0 0 0 1px var(--color-border);
-    transform: scale(1.05);
+  #site-nav.is-scrolled .bar,
+  #site-nav.is-menu-open .bar {
+    background: var(--cine-bar);
+    border-color: var(--cine-line);
+    backdrop-filter: blur(18px) saturate(150%);
   }
 
-  .lang-pill__btn:hover:not(.active) {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-    box-shadow:
-      0 0 8px var(--glow-primary),
-      inset 0 0 0 1px var(--color-primary);
-  }
-
-  /* ── Theme Toggle ─────────────────────────────────────────── */
-  .theme-btn {
+  /* ── Logo (with random glitch) ── */
+  .corner-logo {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 32px;
-    border: none;
-    background: var(--glass-bg);
-    border-radius: var(--radius-full);
-    box-shadow: inset 0 0 0 1px var(--color-border);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    transition:
-      color var(--transition-fast),
-      background var(--transition-fast),
-      box-shadow var(--transition-fast);
   }
 
-  .theme-btn:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-    box-shadow:
-      0 0 8px var(--glow-primary),
-      inset 0 0 0 1px var(--color-primary);
-  }
-
-  /* Theme Icons (unchanged) */
-  :global([data-theme="dark"]) .moon-icon {
-    display: none;
-  }
-  :global([data-theme="dark"]) .sun-icon {
-    display: block;
-  }
-  :global([data-theme="light"]) .sun-icon {
-    display: none;
-  }
-  :global([data-theme="light"]) .moon-icon {
-    display: block;
-  }
-
-  /* ── Fixed Top-Left Logo ── */
-  .corner-logo {
-    position: fixed;
-    top: 1.25rem;
-    left: clamp(1rem, 2.5vw, 2.25rem);
-    z-index: 101;
-    text-decoration: none;
-    display: block;
-  }
-
-  /* ── Brand Logo (corner + glitch) ── */
   .brand-logo-wrap {
     position: relative;
     display: block;
-    width: clamp(70px, 6vw, 88px);
-    height: clamp(46px, 4vw, 58px);
+    width: 46px;
+    height: 30px;
   }
 
   .brand-logo {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    transition: opacity 0.05s step-start;
-  }
-
-  .brand-logo--normal {
-    opacity: 1;
   }
 
   .brand-logo--glitch {
@@ -305,7 +180,6 @@ const frTarget = `/fr${currentPath === "/" ? "/" : `${currentPath}/`}`;
     pointer-events: none;
   }
 
-  /* Hover: swap to glitch */
   .corner-logo:hover .brand-logo--normal,
   .brand-logo-wrap.is-glitching .brand-logo--normal {
     opacity: 0;
@@ -316,304 +190,215 @@ const frTarget = `/fr${currentPath === "/" ? "/" : `${currentPath}/`}`;
     opacity: 1;
   }
 
-  /* ── Minimalist Left Side Navigation Bar ── */
-  .side-menu {
-    position: fixed;
-    top: 12%;
-    left: clamp(1rem, 2vw, 2rem);
-    transform: translateY(-12%);
-    z-index: 99;
+  /* ── Chapter links ── */
+  .links {
     display: flex;
-    flex-direction: column;
+    /* Align every link on its text baseline, numeral or not */
+    align-items: baseline;
+    gap: 2px;
+    margin: 0 auto;
     padding: 0;
-    background: transparent;
-    transition:
-      transform var(--transition-base),
-      opacity var(--transition-base);
-  }
-
-  .nav-list {
     list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
   }
 
-  .nav-item {
+  .nav-link,
+  .mobile-item {
     display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.35rem;
-    font-family: var(--font-heading);
+    align-items: baseline;
+    gap: 7px;
     text-decoration: none;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    transition:
-      color var(--transition-fast),
-      transform var(--transition-fast);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  }
-
-  :global([data-theme="dark"]) .nav-item {
-    text-shadow:
-      0 1px 4px rgba(0, 0, 0, 0.55),
-      0 0 8px rgba(0, 0, 0, 0.35);
-  }
-
-  :global([data-theme="light"]) .nav-item {
-    text-shadow:
-      0 1px 3px rgba(255, 255, 255, 0.8),
-      0 0 6px rgba(255, 255, 255, 0.6);
-  }
-
-  /* Number styling (1., 2., 3., 4.) */
-  .nav-num {
-    font-size: 0.6rem;
-    letter-spacing: 0.04em;
-    color: var(--color-text-faint);
-    transition:
-      color var(--transition-fast),
-      font-weight var(--transition-fast);
-    flex-shrink: 0;
-  }
-
-  /* Label styling */
-  .nav-label {
-    font-size: clamp(0.95rem, 1vw, 1rem);
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font: 500 12px / 1 var(--font-body);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--color-text-muted);
     transition:
-      color var(--transition-fast),
-      font-weight var(--transition-fast);
+      color 0.2s,
+      background-color 0.2s;
   }
 
-  /* Hover State */
-  .nav-item:hover {
-    transform: translateX(3px);
+  .nav-link {
+    padding: 9px 14px;
+    border-radius: 999px;
   }
 
-  .nav-item:hover .nav-num {
-    color: var(--color-secondary);
+  .nav-link i,
+  .mobile-item i {
+    font: italic 600 16px / 1 var(--font-serif);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cine-violet);
   }
 
-  .nav-item:hover .nav-label {
+  .nav-link:hover,
+  .nav-link.is-active,
+  .mobile-item:hover,
+  .mobile-item.is-active {
     color: var(--color-text);
+    background: var(--cine-surface-2);
   }
 
-  /* Active State */
-  .nav-item.active {
-    transform: translateX(4px);
-  }
-
-  .nav-item.active .nav-num {
-    color: var(--color-secondary);
-  }
-
-  .nav-item.active .nav-label {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  /* Mobile / Tablet Bar */
-  .mobile-bar {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    padding: 0.75rem 1.25rem;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    border-bottom: 1px solid var(--color-border);
+  /* ── Controls ── */
+  .controls {
+    display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 6px;
+    margin-left: auto;
   }
 
-  .mobile-brand-title {
+  .links + .controls {
+    margin-left: 0;
+  }
+
+  .lang-pill {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--cine-surface-2);
+    border: 1px solid var(--cine-line);
+  }
+
+  .lang-pill__btn {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    min-width: 38px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font: 600 11px / 1 var(--font-body);
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
     text-decoration: none;
-    display: flex;
-    align-items: center;
   }
 
-  .mobile-logo {
-    display: block;
-    object-fit: contain;
+  .lang-pill__btn.active {
+    background: var(--cine-violet-ink);
+    color: #fff;
   }
 
-  .mobile-right {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-  }
-
-  .mobile-toggle-btn {
-    background: none;
-    border: none;
+  .round-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--cine-line-2);
+    background: var(--cine-surface);
     color: var(--color-text);
     cursor: pointer;
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
   }
 
+  .round-btn:hover {
+    border-color: var(--cine-violet);
+  }
+
+  .round-btn:active {
+    transform: scale(0.95);
+  }
+
+  .round-btn:focus-visible,
+  .nav-link:focus-visible,
+  .mobile-item:focus-visible,
+  .lang-pill__btn:focus-visible,
+  .corner-logo:focus-visible {
+    outline: 2px solid var(--cine-cyan);
+    outline-offset: 3px;
+  }
+
+  /* Dark shows the sun (switch to light), light shows the moon */
+  :global([data-theme="dark"]) .moon-icon,
+  :global([data-theme="light"]) .sun-icon {
+    display: none;
+  }
+
+  .menu-btn,
   .icon-close {
     display: none;
   }
 
-  .mobile-menu {
-    position: fixed;
-    top: 3.25rem;
-    left: 0;
-    right: 0;
-    z-index: 99;
-    padding: 1.5rem 1rem;
-    background: var(--glass-bg-strong);
-    backdrop-filter: var(--glass-blur);
-    border-bottom: 1px solid var(--color-border);
+  #site-nav.is-menu-open .icon-open {
+    display: none;
   }
 
-  .mobile-menu[hidden] {
-    display: none;
+  #site-nav.is-menu-open .icon-close {
+    display: block;
+  }
+
+  /* ── Phone menu ── */
+  .mobile-menu {
+    pointer-events: auto;
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--cine-bar);
+    border: 1px solid var(--cine-line);
+    backdrop-filter: blur(18px) saturate(150%);
   }
 
   .mobile-menu ul {
-    list-style: none;
-    padding: 0;
+    display: grid;
+    gap: 2px;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
   }
 
   .mobile-item {
-    gap: 1rem;
-    font-size: 1rem;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 13px;
     color: var(--color-text);
-    text-decoration: none;
-    font-family: var(--font-heading);
   }
 
-  /* ── Nav Visibility ────────────────────────────
-     Default: show mobile bar; hide desktop nav elements.
-     At --lg (1024px+): reveal desktop nav, hide mobile bar.   */
-  .side-menu {
-    display: none;
-  }
-  .top-controls-bar {
-    display: none;
-  }
-  .corner-logo {
-    display: none;
-  }
-  .mobile-bar {
-    display: flex;
+  .mobile-item i {
+    font-size: 18px;
   }
 
-  @media (--lg) {
-    .side-menu {
-      display: flex;
-    }
-    .top-controls-bar {
-      display: flex;
-    }
-    .corner-logo {
-      display: block;
-    }
-    .mobile-bar {
+  @media (--max-md) {
+    .links {
       display: none;
     }
+
+    .menu-btn {
+      display: grid;
+    }
+
+    .links + .controls {
+      margin-left: auto;
+    }
   }
 
-  /* ── Hero Scroll Visibility for Homepage ─────────────────────────
-     Logo, side menu, and mobile bar are hidden while inside the Hero
-     section and smoothly glide in when scrolled past it.           */
-  .is-homepage .corner-logo {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-14px);
-    transition:
-      opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .is-homepage .side-menu {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(-20px);
-    transition:
-      opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .is-homepage .mobile-bar {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-100%);
-    transition:
-      opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  /* ── Scrolled Past Hero State ── */
-  .is-homepage.scrolled-past-hero .corner-logo {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
-
-  .is-homepage.scrolled-past-hero .side-menu {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
-
-  .is-homepage.scrolled-past-hero .mobile-bar,
-  .is-homepage.is-menu-open .mobile-bar,
-  .is-homepage:has(#mobile-menu:not([hidden])) .mobile-bar {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
+  @media (--md) {
+    .mobile-menu {
+      display: none;
+    }
   }
 </style>
 
 <script>
-  // ── Hero Scroll Detection for Logo & Menu Visibility ────────
-  (function () {
-    const siteNav = document.getElementById("site-nav");
-    if (!siteNav || !siteNav.classList.contains("is-homepage")) return;
+  import { onFrame } from "../scripts/cinema/engine.ts";
 
-    const hero = document.getElementById("hero");
-    if (!hero) {
-      siteNav.classList.add("scrolled-past-hero");
-      return;
-    }
+  const siteNav = document.getElementById("site-nav");
 
-    const checkHeroVisibility = () => {
-      const rect = hero.getBoundingClientRect();
-      // When hero bottom passes 40% of viewport height (scrolled out of hero)
-      const isPastHero = rect.bottom <= window.innerHeight * 0.4;
-      siteNav.classList.toggle("scrolled-past-hero", isPastHero);
-    };
+  // ── Glass bar once the page has scrolled ─────────────────────
+  onFrame((y) => siteNav?.classList.toggle("is-scrolled", y > 40));
 
-    window.addEventListener("scroll", checkHeroVisibility, { passive: true });
-    checkHeroVisibility();
-  })();
   // ── Random logo glitch ────────────────────────────────────────
   (function () {
     const wrap = document.querySelector<HTMLElement>(".brand-logo-wrap");
     if (!wrap) return;
 
     function scheduleGlitch() {
-      // Fire every 8–20 seconds
+      // Fire every 8–20 seconds, for 120–420ms
       const delay = 8000 + Math.random() * 12000;
       setTimeout(() => {
-        // Glitch for 120–420ms
         const duration = 120 + Math.random() * 300;
-        wrap.classList.add("is-glitching");
+        wrap!.classList.add("is-glitching");
         setTimeout(() => {
-          wrap.classList.remove("is-glitching");
+          wrap!.classList.remove("is-glitching");
           scheduleGlitch();
         }, duration);
       }, delay);
@@ -636,75 +421,52 @@ const frTarget = `/fr${currentPath === "/" ? "/" : `${currentPath}/`}`;
 
   setTheme(getPreferredTheme());
 
-  document.querySelectorAll("#theme-toggle, #mobile-theme-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      setTheme(current === "light" ? "dark" : "light");
-    });
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    setTheme(current === "light" ? "dark" : "light");
   });
 
-  // ── Active section tracking & Anchor hash preservation ────────
-  const navItems = document.querySelectorAll<HTMLElement>(".nav-item");
-  const sideMenu = document.querySelector<HTMLElement>(".side-menu");
-  const sections = document.querySelectorAll<HTMLElement>("section[id], footer[id]");
+  // ── Active chapter tracking ──────────────────────────────────
+  const links = document.querySelectorAll<HTMLElement>(".nav-link, .mobile-item");
   let activeSectionId = "";
 
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          activeSectionId = entry.target.getAttribute("id") || "";
-          navItems.forEach((item) => {
-            item.classList.toggle("active", item.getAttribute("data-section") === activeSectionId);
-          });
-        }
+        if (!entry.isIntersecting) return;
+        activeSectionId = entry.target.id;
+        links.forEach((link) => link.classList.toggle("is-active", link.dataset.section === activeSectionId));
       });
     },
-    { rootMargin: "-20% 0px -50% 0px" },
+    { rootMargin: "-45% 0px -50% 0px" },
   );
 
-  sections.forEach((sec) => sectionObserver.observe(sec));
+  ["hero", "about", "timeline", "art", "contact"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) sectionObserver.observe(el);
+  });
 
-  // Language switcher: preserve current section anchor hash on navigation
+  // Language switcher: keep the current chapter anchor when switching language
   document.querySelectorAll<HTMLAnchorElement>(".lang-pill__btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const hash = window.location.hash || (activeSectionId && activeSectionId !== "hero" ? `#${activeSectionId}` : "");
       if (hash) {
-        const rawHref = btn.getAttribute("href") || "";
-        const cleanPath = rawHref.split("#")[0].replace(/\/$/, "");
+        const cleanPath = (btn.getAttribute("href") || "").split("#")[0].replace(/\/$/, "");
         btn.href = `${cleanPath}/${hash}`;
       }
     });
   });
 
-  // ── Mobile menu toggle ───────────────────────────────────────
+  // ── Phone menu ───────────────────────────────────────────────
   const toggle = document.getElementById("nav-toggle");
   const mobileMenu = document.getElementById("mobile-menu");
-  const siteNavEl = document.getElementById("site-nav");
-  const iconOpen = toggle?.querySelector(".icon-open") as HTMLElement | null;
-  const iconClose = toggle?.querySelector(".icon-close") as HTMLElement | null;
 
-  toggle?.addEventListener("click", () => {
-    const isCurrentlyOpen = toggle.getAttribute("aria-expanded") === "true";
-    const nextState = !isCurrentlyOpen;
-    toggle.setAttribute("aria-expanded", String(nextState));
-    mobileMenu?.toggleAttribute("hidden");
-    siteNavEl?.classList.toggle("is-menu-open", nextState);
-    if (iconOpen && iconClose) {
-      iconOpen.style.display = nextState ? "none" : "block";
-      iconClose.style.display = nextState ? "block" : "none";
-    }
-  });
+  function setMenu(open: boolean) {
+    toggle?.setAttribute("aria-expanded", String(open));
+    mobileMenu?.toggleAttribute("hidden", !open);
+    siteNav?.classList.toggle("is-menu-open", open);
+  }
 
-  document.querySelectorAll(".mobile-item").forEach((link) => {
-    link.addEventListener("click", () => {
-      toggle?.setAttribute("aria-expanded", "false");
-      mobileMenu?.setAttribute("hidden", "");
-      siteNavEl?.classList.remove("is-menu-open");
-      if (iconOpen && iconClose) {
-        iconOpen.style.display = "block";
-        iconClose.style.display = "none";
-      }
-    });
-  });
+  toggle?.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
+  document.querySelectorAll(".mobile-item").forEach((link) => link.addEventListener("click", () => setMenu(false)));
 </script>

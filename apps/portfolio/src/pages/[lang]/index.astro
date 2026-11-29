@@ -4,8 +4,9 @@ import Nav from "../../components/Nav.astro";
 import Hero from "../../components/sections/Hero.astro";
 import About from "../../components/sections/About.astro";
 import Timeline from "../../components/sections/Timeline.astro";
-import AiArt from "../../components/sections/AiArt.astro";
+import ArtDrift from "../../components/art/ArtDrift.astro";
 import Contact from "../../components/sections/Contact.astro";
+import PortraitPreload from "../../components/cinema/PortraitPreload.astro";
 import { LANGS, getTranslations } from "../../i18n/utils";
 import type { Lang } from "../../i18n/utils";
 
@@ -18,12 +19,13 @@ const t = getTranslations(lang) ?? getTranslations("en");
 ---
 
 <BaseLayout lang={lang} title={t.seo.title} description={t.seo.description} currentPath="/">
+  <PortraitPreload slot="head" />
   <Nav lang={lang} isHomepage={true} currentPath="/" />
   <main id="main-content">
     <Hero lang={lang} t={t} />
     <About lang={lang} t={t} />
     <Timeline lang={lang} t={t} />
-    <AiArt isHomepage={true} lang={lang} t={t} />
+    <ArtDrift lang={lang} t={t} />
     <Contact lang={lang} t={t} />
   </main>
 </BaseLayout>

@@ -2,6 +2,9 @@
 import "../styles/global.css";
 import { Font } from "astro:assets";
 import type { Lang } from "../i18n/utils";
+import { getTranslations } from "../i18n/utils";
+import { getPortraits } from "../lib/portraits.ts";
+import { yearsAtApimo, withYears } from "../lib/facts.ts";
 
 import BackgroundCanvas from "../components/BackgroundCanvas.astro";
 
@@ -11,19 +14,29 @@ export interface Props {
   description?: string;
   image?: string;
   currentPath?: string;
-  isGallery?: boolean;
+  /** Second breadcrumb label (after Home); also emits a BreadcrumbList */
+  breadcrumb?: string;
+  /** Schema.org type of the page node on sub-pages (the localized homepages are ProfilePage) */
+  pageType?: string;
+  /** Extra properties merged into the page node (e.g. the gallery's ImageObjects) */
+  pageSchema?: Record<string, unknown>;
   noindex?: boolean;
 }
 
 const {
   lang = "en",
   title = "Shaun Fischmann — Partnership Manager & Web Developer",
-  description = "Technical Partnership Manager and Senior Web Developer with 12+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.",
+  description:
+    rawDescription = "Technical Partnership Manager and Senior Web Developer with {years}+ years of experience in Proptech, enterprise real estate CRMs, API integrations, and SQL architecture.",
   image = "/og-image.jpg",
   currentPath = "/",
-  isGallery = false,
+  breadcrumb,
+  pageType = "WebPage",
+  pageSchema = {},
   noindex = false,
 } = Astro.props;
+const description = withYears(rawDescription);
+const years = yearsAtApimo();
 
 const SITE = "https://heyshaun.fr";
 const ogLocale = lang === "fr" ? "fr_FR" : "en_US";
@@ -40,27 +53,48 @@ const hreflangEn = `${SITE}/en${pagePath}`;
 const hreflangFr = `${SITE}/fr${pagePath}`;
 const ogImageURL = `${SITE}${image}`;
 
-// --- Dynamic Schema.org graph ---
-const personEntity = {
+// --- Schema.org graph: one Person and one WebSite, referenced by @id from every page's own node ---
+const t = getTranslations(lang);
+const fr = lang === "fr";
+const PERSON_ID = `${SITE}/#person`;
+const WEBSITE_ID = `${SITE}/#website`;
+const inLanguage = fr ? "fr-FR" : "en-US";
+const { light: portrait } = await getPortraits();
+const shareAlt = fr
+  ? "Le nom de Shaun Fischmann en lettres géantes derrière son portrait illustré"
+  : "Shaun Fischmann's name in giant letters behind his illustrated portrait";
+
+const person = {
   "@type": "Person",
+  "@id": PERSON_ID,
   name: "Shaun Fischmann",
+  alternateName: "Shaun.AI",
   givenName: "Shaun",
   familyName: "Fischmann",
-  jobTitle: "Partnership Manager & Web Developer",
-  description:
-    "Partnership Manager and Senior web developer with 12+ years of experience specializing in PHP, enterprise real estate CRMs, REST API integrations, SQL, Proptech and generative AI.",
-  url: SITE,
-  image: ogImageURL,
+  jobTitle: t.hero.title,
+  description: fr
+    ? `Partnership Manager et développeur web senior chez Apimo depuis 2013 : plus de ${years} ans d'expérience en PHP, CRM immobiliers, intégrations d'API REST, SQL, PropTech et IA générative. Crée aussi de l'art génératif sous le nom de Shaun.AI.`
+    : `Partnership Manager and senior web developer at Apimo since 2013, with ${years}+ years of experience in PHP, real estate CRMs, REST API integrations, SQL, PropTech and generative AI. Also creates generative AI art as Shaun.AI.`,
+  url: `${SITE}/`,
+  image: `${SITE}${portrait.image.src}`,
+  email: "contact@heyshaun.fr",
   sameAs: [
     "https://www.linkedin.com/in/sfischmann/",
     "https://github.com/shaunfischmann",
     "https://www.instagram.com/shaun.ai/",
   ],
+  knowsLanguage: ["en", "fr", "es", "zh"],
   address: { "@type": "PostalAddress", addressCountry: "FR" },
   worksFor: { "@type": "Organization", name: "Apimo", url: "https://www.apimo.com" },
+  award: fr
+    ? "Défi I.Artistes de La Banque Postale, remporté par vote du public (2024)"
+    : "I.Artistes Challenge by La Banque Postale, won by public vote (2024)",
   knowsAbout: [
     "Technical Partnership Management",
     "API Integrations & Webhooks",
+    "PropTech",
+    "Real estate CRM",
+    "Property portal integrations",
     "PHP 7+",
     "PHP 8+",
     "Symfony",
@@ -69,6 +103,7 @@ const personEntity = {
     "RESTful API Design",
     "Astro Web Framework",
     "Generative AI",
+    "Generative AI art",
     "JavaScript",
     "Web Performance",
   ],
@@ -88,30 +123,41 @@ const personEntity = {
   ],
 };
 
-const schemaGraph: object[] = [
-  {
-    "@type": "ProfilePage",
-    name: "Shaun Fischmann — Partnership Manager & Senior Developer",
-    description: description,
-    url: canonicalURL,
-    mainEntity: personEntity,
-  },
-  {
-    "@type": "WebSite",
-    url: SITE,
-    name: "Shaun Fischmann — Portfolio",
-    description:
-      "Personal portfolio showcasing technical partnerships, web development projects, PHP expertise, and generative AI art.",
-    author: { "@type": "Person", name: "Shaun Fischmann" },
-  },
-];
+const website = {
+  "@type": "WebSite",
+  "@id": WEBSITE_ID,
+  url: `${SITE}/`,
+  name: "Shaun Fischmann",
+  alternateName: "HeyShaun",
+  description: fr
+    ? "Portfolio de Shaun Fischmann : partenariats techniques, développement web, PHP et art génératif Shaun.AI."
+    : "Portfolio of Shaun Fischmann: technical partnerships, web development, PHP and Shaun.AI generative art.",
+  inLanguage: ["en-US", "fr-FR"],
+  author: { "@id": PERSON_ID },
+  publisher: { "@id": PERSON_ID },
+};
 
-if (isGallery) {
+const pageNode = {
+  "@type": isRoot ? "ProfilePage" : pageType,
+  "@id": `${canonicalURL}#webpage`,
+  url: canonicalURL,
+  name: title,
+  description,
+  inLanguage,
+  isPartOf: { "@id": WEBSITE_ID },
+  ...(isRoot ? { mainEntity: { "@id": PERSON_ID } } : { author: { "@id": PERSON_ID } }),
+  ...(breadcrumb ? { breadcrumb: { "@id": `${canonicalURL}#breadcrumb` } } : {}),
+  ...pageSchema,
+};
+
+const schemaGraph: object[] = [pageNode, person, website];
+if (breadcrumb) {
   schemaGraph.push({
     "@type": "BreadcrumbList",
+    "@id": `${canonicalURL}#breadcrumb`,
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: lang === "fr" ? "Accueil" : "Home", item: `${SITE}/${lang}/` },
-      { "@type": "ListItem", position: 2, name: lang === "fr" ? "Galerie IA" : "AI Gallery", item: canonicalURL },
+      { "@type": "ListItem", position: 1, name: fr ? "Accueil" : "Home", item: `${SITE}/${lang}/` },
+      { "@type": "ListItem", position: 2, name: breadcrumb, item: canonicalURL },
     ],
   });
 }
@@ -140,16 +186,23 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
       })();
     </script>
 
+    <!-- Page-specific early work that must run before the stylesheets (e.g. the LCP portrait preload) -->
+    <slot name="head" />
+
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Shaun Fischmann" />
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
-    <link rel="canonical" href={canonicalURL} />
-
-    <!-- hreflang alternates for multilingual SEO -->
-    <link rel="alternate" hreflang="en" href={hreflangEn} />
-    <link rel="alternate" hreflang="fr" href={hreflangFr} />
-    <link rel="alternate" hreflang="x-default" href={hreflangEn} />
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonicalURL} />
+          <link rel="alternate" hreflang="en" href={hreflangEn} />
+          <link rel="alternate" hreflang="fr" href={hreflangFr} />
+          <link rel="alternate" hreflang="x-default" href={hreflangEn} />
+        </>
+      )
+    }
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -159,6 +212,7 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:locale:alternate" content={ogLocaleAlt} />
     <meta property="og:site_name" content="Shaun Fischmann" />
@@ -169,6 +223,7 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={shareAlt} />
 
     <!-- Favicon & Assets -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -179,8 +234,9 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
 
     <Font cssVariable="--font-heading" />
     <Font cssVariable="--font-body" />
-    <Font cssVariable="--font-hero" />
-    <Font cssVariable="--font-code" />
+    <!-- Notable sets every title and the fitted hero name: fetch it with the page, not after the CSS -->
+    <Font cssVariable="--font-hero" preload />
+    <Font cssVariable="--font-serif" />
     <Font cssVariable="--font-script" />
 
     <!-- Keywords (semantic crawlers) -->
@@ -190,26 +246,20 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
     />
 
     <!-- Schema.org Comprehensive Graph -->
-    <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />}
   </head>
 
   <body>
-    <!-- Fullscreen Background Canvas -->
+    <!-- Ambient sky: starfield, nebula glows, vignette and film grain -->
     <BackgroundCanvas />
-
-    <!-- Ambient Parallax Orbs -->
-    <div class="ambient-bg" aria-hidden="true" id="ambient-bg">
-      <div class="ambient-orb orb-1" data-parallax-speed="0.25"></div>
-      <div class="ambient-orb orb-2" data-parallax-speed="-0.35"></div>
-      <div class="ambient-orb orb-3" data-parallax-speed="0.15"></div>
-      <div class="ambient-orb orb-4" data-parallax-speed="-0.2"></div>
-      <div class="ambient-grid" data-parallax-speed="0.08"></div>
-    </div>
 
     <slot />
 
     <!-- Scroll reveal observer & Background Parallax script -->
     <script>
+      import { initCinema } from "../scripts/cinema/engine.ts";
+      initCinema();
+
       // 1. Universal Scroll Reveal Observer
       //    Handles all [data-reveal] variants including clip, slide, pop, scale
       const revealObserver = new IntersectionObserver(
@@ -238,35 +288,6 @@ const schemaData = { "@context": "https://schema.org", "@graph": schemaGraph };
       );
 
       document.querySelectorAll("section, footer").forEach((el) => offscreenObserver.observe(el));
-
-      // 2. High-Performance Background Parallax
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!prefersReducedMotion) {
-        const parallaxElements = document.querySelectorAll<HTMLElement>("[data-parallax-speed]");
-        let ticking = false;
-
-        function updateBackgroundParallax() {
-          const scrollY = window.scrollY;
-          parallaxElements.forEach((el) => {
-            const speed = parseFloat(el.getAttribute("data-parallax-speed") || "0.1");
-            el.style.transform = `translate3d(0, ${(scrollY * speed).toFixed(2)}px, 0)`;
-          });
-          ticking = false;
-        }
-
-        window.addEventListener(
-          "scroll",
-          () => {
-            if (!ticking) {
-              window.requestAnimationFrame(updateBackgroundParallax);
-              ticking = true;
-            }
-          },
-          { passive: true },
-        );
-
-        updateBackgroundParallax();
-      }
     </script>
   </body>
 </html>
