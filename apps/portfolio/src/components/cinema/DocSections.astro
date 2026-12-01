@@ -6,6 +6,8 @@ export interface DocSection {
   title: string;
   html: string;
   wide?: boolean;
+  /** Anchor for links to this section (e.g. the gallery's image license) */
+  id?: string;
 }
 
 export interface Props {
@@ -17,8 +19,8 @@ const { sections } = Astro.props;
 
 <div class="doc-grid">
   {
-    sections.map(({ icon: Icon, title, html, wide }) => (
-      <article class:list={["doc-card", { wide }]} data-rise>
+    sections.map(({ icon: Icon, title, html, wide, id }) => (
+      <article id={id} class:list={["doc-card", { wide }]} data-rise>
         <header class="doc-head">
           <span class="badge" aria-hidden="true">
             <Icon size={20} stroke-width={1.8} />

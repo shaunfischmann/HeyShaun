@@ -272,10 +272,14 @@ const closingY = cardYOffset(cards.length, true);
     transform: translateY(-50%);
     transform-style: preserve-3d;
     will-change: transform;
+    /* Cards sit behind the track's own plane (negative Z), so the track would catch every click:
+       let pointers through it and give them to the cards */
+    pointer-events: none;
   }
 
   /* ── Cards ── */
   .card {
+    pointer-events: auto;
     flex: none;
     width: var(--cw);
     border-radius: 22px;

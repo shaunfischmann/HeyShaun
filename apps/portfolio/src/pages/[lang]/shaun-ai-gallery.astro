@@ -15,6 +15,8 @@ const { lang } = Astro.params as { lang: Lang };
 const t = getTranslations(lang);
 const SITE = "https://heyshaun.fr";
 const artworks = await getArtworks();
+// © Shaun Fischmann: the legal notice section says so and how to ask for a license (Google image metadata)
+const licensePage = `${SITE}/${lang}/legal-notice/#intellectual-property`;
 // Every artwork as an ImageObject credited to Shaun (the Person node in BaseLayout)
 const gallerySchema = {
   image: artworks.map((art) => ({
@@ -28,6 +30,8 @@ const gallerySchema = {
     creator: { "@id": `${SITE}/#person` },
     creditText: "Shaun.AI",
     copyrightNotice: "© Shaun Fischmann",
+    license: licensePage,
+    acquireLicensePage: licensePage,
   })),
 };
 ---

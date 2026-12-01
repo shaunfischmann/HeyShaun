@@ -38,7 +38,12 @@ const t = getTranslations(lang);
       sections={[
         { icon: User, title: t.legal_page.publisher_title, html: t.legal_page.publisher_desc },
         { icon: Server, title: t.legal_page.hosting_title, html: t.legal_page.hosting_desc },
-        { icon: Scale, title: t.legal_page.intellectual_title, html: t.legal_page.intellectual_desc },
+        {
+          icon: Scale,
+          title: t.legal_page.intellectual_title,
+          html: t.legal_page.intellectual_desc,
+          id: "intellectual-property",
+        },
         { icon: ShieldCheck, title: t.legal_page.privacy_title, html: t.legal_page.privacy_desc, wide: true },
       ]}
     />
